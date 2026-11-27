@@ -11,7 +11,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/skinSurface"
         android:elevation="4dp"
-        app:title="设置"
+        app:title="@string/settings_title"
         app:titleTextColor="?attr/skinTextPrimary" />
 
     <FrameLayout

@@ -35,6 +35,11 @@ com.yuan.musicbox
 - [Release 构建与签名](docs/release.md)
 - [已知问题与后续项](docs/known-issues.md)
 
+## 语言
+
+默认中文；`app/src/main/res/values-en` 提供英文资源。系统语言为 English 时，
+主界面、设置页、皮肤名、错误提示和无障碍描述会自动切换为英文。
+
 ## 调试入口
 
 debug 包支持直接通过 intent 播放/暂停/停止，不需要点 UI：

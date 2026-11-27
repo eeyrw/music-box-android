@@ -1,5 +1,6 @@
 package com.yuan.musicbox.ui.view;
 
+import com.yuan.musicbox.R;
 import android.content.Context;
 import android.graphics.*;
 import android.util.AttributeSet;
@@ -126,7 +127,7 @@ public class TransposeSliderView extends View {
     }
 
     private void updateContentDescription() {
-        setContentDescription("移调 " + semitone + " 半音");
+        setContentDescription(getContext().getString(R.string.transpose_content_desc, semitone));
     }
 
     @Override

@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">Music Box</string>
+    <string name="titlebar_text">WaveTable Synthesizer Music Box</string>
+    <string name="camera_permission_required">Camera permission is required to scan QR codes</string>
+
+    <string name="files_count">%1$d tracks</string>
+    <string name="empty_search">No matching MIDI files</string>
+    <string name="empty_title">No track selected</string>
+    <string name="empty_desc">Choose a MIDI from the sample library or a local file to start</string>
+    <string name="browse_library">Browse library</string>
+    <string name="reset">Reset</string>
+    <string name="done">Done</string>
+    <string name="qr_title">Scan QR code</string>
+    <string name="qr_hint">Align the QR code with the frame</string>
+    <string name="qr_no_data">No playable data in this QR code</string>
+    <string name="torch_on">Turn flashlight off</string>
+    <string name="torch_off">Turn flashlight on</string>
+    <string name="back">Back</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_more">More</string>
+    <string name="action_settings">Settings</string>
+    <string name="music_note">Music note</string>
+    <string name="scan_preview">Scan preview</string>
+    <string name="no_track">No track</string>
+    <string name="qr_song">QR track</string>
+    <string name="transpose_title">Transpose</string>
+    <string name="transpose_button">Transpose</string>
+    <string name="transpose_chip">Transpose %1$s</string>
+    <string name="transpose_current">Current: %1$d semitones</string>
+    <string name="transpose_hint">Drag the slider to transpose immediately, range -24 to +24 semitones</string>
+    <string name="transpose_content_desc">Transpose %1$d semitones</string>
+    <string name="time_default">00:00 / 00:00</string>
+    <string name="time_pair">%1$s / %2$s</string>
+    <string name="file_list_title">MIDI Library</string>
+    <string name="search_hint">Search file names…</string>
+    <string name="status_ready">READY</string>
+    <string name="status_loading">LOADING</string>
+    <string name="status_playing">PLAYING</string>
+    <string name="status_paused">PAUSED</string>
+    <string name="status_stopped">STOPPED</string>
+    <string name="menu_choose_sample">Play a sample track</string>
+    <string name="menu_choose_file">Open local MIDI</string>
+    <string name="menu_scan_qr">Scan QR track</string>
+
+    <string name="error_read_midi_data">Unable to read MIDI data</string>
+    <string name="error_read_midi_file">Unable to read MIDI file</string>
+    <string name="error_invalid_midi">Invalid MIDI file format</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_skin">Skin</string>
+    <string name="settings_sprite_alpha_title">Velocity affects sprite opacity</string>
+    <string name="settings_sprite_alpha_summary">Soft notes are more transparent; accented notes are more solid</string>
+    <string name="settings_sprite_scale_title">Velocity affects sprite size</string>
+    <string name="settings_sprite_scale_summary">Soft notes use smaller sprites; accented notes use larger sprites</string>
+    <string name="settings_ambient_title">Ambient particles</string>
+    <string name="settings_ambient_summary">Hide falling and floating particles from the skin</string>
+    <string name="settings_playback">Playback</string>
+    <string name="settings_apply_transpose_title">Apply suggested transpose</string>
+    <string name="settings_apply_transpose_summary">Automatically apply the transpose suggested by the engine when a track loads</string>
+    <string name="settings_spectrum_title">Spectrum algorithm</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_summary">WaveTable synthesizer · Version 1.0</string>
+
+    <string name="skin_amber">Amber · Classic</string>
+    <string name="skin_ocean">Ocean · Fish &amp; Bubbles</string>
+    <string name="skin_rose">Rose · Roses &amp; Petals</string>
+    <string name="skin_forest">Forest · Acorns &amp; Leaves</string>
+    <string name="skin_christmas">Christmas · Santa, Snowman &amp; Tree</string>
+    <string name="skin_maple">Maple · Leaves &amp; Light Dust</string>
+</resources>

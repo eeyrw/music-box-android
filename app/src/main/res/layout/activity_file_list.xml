@@ -63,7 +63,7 @@
         android:iconifiedByDefault="false"
         android:minHeight="48dp"
         android:paddingHorizontal="12dp"
-        android:queryHint="搜索文件名…"
+        android:queryHint="@string/search_hint"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/header" />

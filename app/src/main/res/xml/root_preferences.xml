@@ -3,67 +3,67 @@
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
-        app:title="外观">
+        app:title="@string/settings_appearance">
 
         <ListPreference
             android:key="prefAppSkin"
-            android:title="皮肤"
+            android:title="@string/settings_skin"
             app:iconSpaceReserved="false"
             app:useSimpleSummaryProvider="true" />
 
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="prefSpriteVelocityAlpha"
-            android:title="力度影响精灵透明度"
+            android:title="@string/settings_sprite_alpha_title"
             app:iconSpaceReserved="false"
-            app:summary="轻音更透明，重音更实" />
+            app:summary="@string/settings_sprite_alpha_summary" />
 
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="prefSpriteVelocityScale"
-            android:title="力度影响精灵大小"
+            android:title="@string/settings_sprite_scale_title"
             app:iconSpaceReserved="false"
-            app:summary="轻音精灵更小，重音更大" />
+            app:summary="@string/settings_sprite_scale_summary" />
 
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="prefAmbientParticles"
-            android:title="环境粒子"
+            android:title="@string/settings_ambient_title"
             app:iconSpaceReserved="false"
-            app:summary="关闭后不显示皮肤的下落/漂浮粒子" />
+            app:summary="@string/settings_ambient_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
-        app:title="播放">
+        app:title="@string/settings_playback">
 
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="prefApplySuggestionTranspose"
-            android:title="自动套用移调建议"
+            android:title="@string/settings_apply_transpose_title"
             app:iconSpaceReserved="false"
-            app:summary="载入曲目时自动应用引擎分析出的移调值" />
+            app:summary="@string/settings_apply_transpose_summary" />
 
         <ListPreference
             android:defaultValue="filterbank"
             android:entries="@array/spectrum_names"
             android:entryValues="@array/spectrum_keys"
             android:key="prefSpectrumMode"
-            android:title="频谱算法"
+            android:title="@string/settings_spectrum_title"
             app:iconSpaceReserved="false"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
-        app:title="关于">
+        app:title="@string/settings_about">
 
         <Preference
             app:iconSpaceReserved="false"
             app:persistent="false"
             app:selectable="false"
-            app:title="Music Box"
-            app:summary="WaveTable 合成器 · 版本 1.0" />
+            app:title="@string/app_name"
+            app:summary="@string/settings_about_summary" />
     </PreferenceCategory>
 
 </PreferenceScreen>

@@ -1,7 +1,9 @@
 package com.yuan.musicbox.audio;
 
+import android.content.Context;
 import android.util.Log;
 
+import com.yuan.musicbox.R;
 import com.pgf.mididroid.MidiFile;
 import com.pgf.mididroid.event.MidiEvent;
 import com.pgf.mididroid.event.NoteOn;
@@ -16,6 +18,7 @@ import java.util.TimerTask;
 
 public class MidiPlayer extends Player {
     private final String TAG = MidiPlayer.class.getSimpleName();
+    private final Context context;
     public volatile MusicBoxEngine mEngine;
     private volatile MidiProcessor mProcessor;
     private volatile int mTransposeValue = 0;
@@ -25,8 +28,9 @@ public class MidiPlayer extends Player {
     private TimerTask visualizeTask;
 
 
-    public MidiPlayer(MidiPlayerEventListener listener) {
+    public MidiPlayer(Context context, MidiPlayerEventListener listener) {
         super(listener);
+        this.context = context.getApplicationContext();
         mListener = listener;
         mEngine = new MusicBoxEngine();
     }
@@ -134,7 +138,7 @@ public class MidiPlayer extends Player {
         if (input == null) {
             Log.e(TAG, "playMidiFile: input is null");
             if (listener != null) {
-                listener.onLoadError("无法读取 MIDI 数据");
+                listener.onLoadError(context.getString(R.string.error_read_midi_data));
             }
             return;
         }
@@ -183,12 +187,12 @@ public class MidiPlayer extends Player {
         } catch (IOException e) {
             Log.e(TAG, "Unable to read MIDI file", e);
             if (listener != null) {
-                listener.onLoadError("无法读取 MIDI 文件");
+                listener.onLoadError(context.getString(R.string.error_read_midi_file));
             }
         } catch (RuntimeException e) {
             Log.e(TAG, "Invalid MIDI file", e);
             if (listener != null) {
-                listener.onLoadError("MIDI 文件格式无效");
+                listener.onLoadError(context.getString(R.string.error_invalid_midi));
             }
         } finally {
             try {

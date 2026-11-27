@@ -12,6 +12,7 @@
     <string name="done">完成</string>
     <string name="qr_title">扫描二维码</string>
     <string name="qr_hint">将二维码对准取景框</string>
+    <string name="qr_no_data">二维码中没有可播放的数据</string>
     <string name="torch_on">关闭手电筒</string>
     <string name="torch_off">打开手电筒</string>
     <string name="back">返回</string>
@@ -29,9 +30,11 @@
     <string name="transpose_chip">移调 %1$s</string>
     <string name="transpose_current">当前：%1$d 半音</string>
     <string name="transpose_hint">拖动滑块即时移调，范围 -24 ~ +24 半音</string>
+    <string name="transpose_content_desc">移调 %1$d 半音</string>
     <string name="time_default">00:00 / 00:00</string>
     <string name="time_pair">%1$s / %2$s</string>
     <string name="file_list_title">MIDI 曲库</string>
+    <string name="search_hint">搜索文件名…</string>
     <string name="status_ready">READY</string>
     <string name="status_loading">LOADING</string>
     <string name="status_playing">PLAYING</string>
@@ -40,4 +43,31 @@
     <string name="menu_choose_sample">播放示例曲目</string>
     <string name="menu_choose_file">打开本地 MIDI</string>
     <string name="menu_scan_qr">扫描二维码曲目</string>
+
+    <string name="error_read_midi_data">无法读取 MIDI 数据</string>
+    <string name="error_read_midi_file">无法读取 MIDI 文件</string>
+    <string name="error_invalid_midi">MIDI 文件格式无效</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_skin">皮肤</string>
+    <string name="settings_sprite_alpha_title">力度影响精灵透明度</string>
+    <string name="settings_sprite_alpha_summary">轻音更透明，重音更实</string>
+    <string name="settings_sprite_scale_title">力度影响精灵大小</string>
+    <string name="settings_sprite_scale_summary">轻音精灵更小，重音更大</string>
+    <string name="settings_ambient_title">环境粒子</string>
+    <string name="settings_ambient_summary">关闭后不显示皮肤的下落/漂浮粒子</string>
+    <string name="settings_playback">播放</string>
+    <string name="settings_apply_transpose_title">自动套用移调建议</string>
+    <string name="settings_apply_transpose_summary">载入曲目时自动应用引擎分析出的移调值</string>
+    <string name="settings_spectrum_title">频谱算法</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_about_summary">WaveTable 合成器 · 版本 1.0</string>
+
+    <string name="skin_amber">琥珀 · 经典</string>
+    <string name="skin_ocean">海青 · 小鱼与气泡</string>
+    <string name="skin_rose">玫瑰 · 玫瑰与花瓣</string>
+    <string name="skin_forest">森林 · 橡果与落叶</string>
+    <string name="skin_christmas">圣诞 · 老人、雪人与圣诞树</string>
+    <string name="skin_maple">枫叶 · 枫叶与光尘</string>
 </resources>

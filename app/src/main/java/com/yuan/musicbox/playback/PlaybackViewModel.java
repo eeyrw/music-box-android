@@ -242,7 +242,7 @@ public class PlaybackViewModel extends AndroidViewModel {
         super(application);
         app = application;
         this.savedState = savedState;
-        player = new MidiPlayer(playerListener);
+        player = new MidiPlayer(app, playerListener);
         restoreSavedSource();
     }
 
@@ -410,13 +410,13 @@ public class PlaybackViewModel extends AndroidViewModel {
             parsingToken = token;
             try (InputStream input = source.open()) {
                 if (input == null) {
-                    notifyLoadError(token, "无法读取 MIDI 文件");
+                    notifyLoadError(token, app.getString(R.string.error_read_midi_file));
                     return;
                 }
                 player.playMidiFile(input);
             } catch (IOException | SecurityException e) {
                 Log.e(TAG, "Unable to open MIDI " + displayName, e);
-                notifyLoadError(token, "无法读取 MIDI 文件");
+                notifyLoadError(token, app.getString(R.string.error_read_midi_file));
             }
         });
     }

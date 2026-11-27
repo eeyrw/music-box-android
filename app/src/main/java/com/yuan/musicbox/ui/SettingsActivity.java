@@ -44,7 +44,7 @@ public class SettingsActivity extends BaseActivity {
                 CharSequence[] entries = new CharSequence[specs.size()];
                 CharSequence[] values = new CharSequence[specs.size()];
                 for (int i = 0; i < specs.size(); i++) {
-                    entries[i] = specs.get(i).label;
+                    entries[i] = getString(specs.get(i).labelRes);
                     values[i] = specs.get(i).key;
                 }
                 skin.setEntries(entries);

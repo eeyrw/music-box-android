@@ -99,7 +99,7 @@ public class ContinuousCaptureActivity extends BaseActivity {
                 }
 
                 if (payload == null || payload.length == 0) {
-                    barcodeView.setStatusText("二维码中没有可播放的数据");
+                    barcodeView.setStatusText(getString(R.string.qr_no_data));
                     return;
                 }
 

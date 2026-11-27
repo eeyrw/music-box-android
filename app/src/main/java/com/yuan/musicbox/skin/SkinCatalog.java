@@ -17,18 +17,18 @@ public final class SkinCatalog {
     private static final Map<String, SkinSpec> BY_KEY = new LinkedHashMap<>();
 
     static {
-        add(new SkinSpec("amber", "琥珀 · 经典",
+        add(new SkinSpec("amber", R.string.skin_amber,
                 R.style.AppTheme, new int[0], null));
-        add(new SkinSpec("ocean", "海青 · 小鱼与气泡",
+        add(new SkinSpec("ocean", R.string.skin_ocean,
                 R.style.AppTheme_Ocean,
                 new int[]{R.drawable.sprite_fish}, SkinEffects.bubbles()));
-        add(new SkinSpec("rose", "玫瑰 · 玫瑰与花瓣",
+        add(new SkinSpec("rose", R.string.skin_rose,
                 R.style.AppTheme_Rose,
                 new int[]{R.drawable.sprite_rose}, SkinEffects.petals()));
-        add(new SkinSpec("forest", "森林 · 橡果与落叶",
+        add(new SkinSpec("forest", R.string.skin_forest,
                 R.style.AppTheme_Forest,
                 new int[]{R.drawable.sprite_acorn}, SkinEffects.leaves()));
-        add(new SkinSpec("christmas", "圣诞 · 老人、雪人与圣诞树",
+        add(new SkinSpec("christmas", R.string.skin_christmas,
                 R.style.AppTheme_Christmas,
                 new int[]{
                         R.drawable.sprite_santa,
@@ -39,7 +39,7 @@ public final class SkinCatalog {
                         R.drawable.sprite_star
                 },
                 SkinEffects.snow(), SkinEffects.goldStars()));
-        add(new SkinSpec("maple", "枫叶 · 枫叶与光尘",
+        add(new SkinSpec("maple", R.string.skin_maple,
                 R.style.AppTheme_Maple,
                 new int[]{R.drawable.sprite_maple, R.drawable.sprite_maple_gold},
                 SkinEffects.motes()));

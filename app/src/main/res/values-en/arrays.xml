@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="spectrum_names">
+        <item>Filterbank (smooth)</item>
+        <item>FFT (sharp)</item>
+    </string-array>
+
+    <string-array name="spectrum_keys">
+        <item>filterbank</item>
+        <item>fft</item>
+    </string-array>
+</resources>
