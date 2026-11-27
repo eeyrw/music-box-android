@@ -46,9 +46,12 @@ void MusicBoxEngine::pause(bool isPause) {
     }
     if (isPause) {
         mStream->pause();
+        // 暂停后清掉硬件/队列里尚未播出的旧帧，避免下次启动先放出上一首的残留。
+        mStream->flush();
         stopVisualCalc();
-    } else
-    {
+    } else {
+        // 启动前再清一次；部分设备 pause/start 之间仍会保留 buffer。
+        mStream->flush();
         mStream->start();
         runVisualCalc();
     }
@@ -68,6 +71,11 @@ void MusicBoxEngine::resetSynthesizer() {
         fftSpectrumProcessor.reset();
         vuMeterProcessor.reset();
     }
+}
+
+bool MusicBoxEngine::isSilent() const {
+    auto source = std::atomic_load(&mAudioSource);
+    return !source || source->isSilent();
 }
 
 void MusicBoxEngine::noteOn(uint8_t note) {

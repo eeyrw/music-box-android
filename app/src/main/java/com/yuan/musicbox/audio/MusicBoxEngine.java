@@ -22,6 +22,8 @@ public class MusicBoxEngine {
 
     private static native void nativeResetSynthesizer(long engineHandle);
 
+    private static native boolean nativeIsSilent(long engineHandle);
+
     private static native void nativeNoteOn(long engineHandle, int note);
 
     private static native void nativeSetSpectrumMode(long engineHandle, int mode);
@@ -60,6 +62,10 @@ public class MusicBoxEngine {
     public synchronized void resetSynthesizer() {
         if (mEngineHandle != 0)
             nativeResetSynthesizer(mEngineHandle);
+    }
+
+    public synchronized boolean isSilent() {
+        return mEngineHandle == 0 || nativeIsSilent(mEngineHandle);
     }
 
     public synchronized void setSpectrumMode(int mode) {

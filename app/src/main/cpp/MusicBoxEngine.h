@@ -25,6 +25,8 @@ public:
 
     void resetSynthesizer();
 
+    bool isSilent() const;
+
     void noteOn(uint8_t note);
 
     void pause(bool isPause);

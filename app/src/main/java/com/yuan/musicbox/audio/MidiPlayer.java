@@ -1,6 +1,9 @@
 package com.yuan.musicbox.audio;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import com.yuan.musicbox.R;
@@ -17,6 +20,9 @@ import java.util.TimerTask;
 
 
 public class MidiPlayer extends Player {
+    private static final long TAIL_INITIAL_MS = 1500;
+    private static final long TAIL_POLL_MS = 120;
+    private static final long TAIL_MAX_MS = 8000;
     private final String TAG = MidiPlayer.class.getSimpleName();
     private final Context context;
     public volatile MusicBoxEngine mEngine;
@@ -26,6 +32,25 @@ public class MidiPlayer extends Player {
     private volatile boolean released;
     private Timer visualizeTaskTimer;
     private TimerTask visualizeTask;
+    private final Handler tailHandler = new Handler(Looper.getMainLooper());
+    private long tailDeadlineMs;
+    private boolean tailPending;
+    private final Runnable tailCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (released) {
+                return;
+            }
+            MusicBoxEngine engine = mEngine;
+            boolean silent = engine == null || engine.isSilent();
+            if (silent || SystemClock.uptimeMillis() >= tailDeadlineMs) {
+                Log.d(TAG, "Tail finished; stopping playback");
+                stop();
+            } else {
+                tailHandler.postDelayed(this, TAIL_POLL_MS);
+            }
+        }
+    };
 
 
     public MidiPlayer(Context context, MidiPlayerEventListener listener) {
@@ -57,6 +82,7 @@ public class MidiPlayer extends Player {
 
     @Override
     protected void internalPause() {
+        cancelTailStop();
         MidiProcessor processor = mProcessor;
         if (processor != null)
             processor.stop();
@@ -72,6 +98,7 @@ public class MidiPlayer extends Player {
     }
 
     private void startPlayback() {
+        cancelTailStop();
         MidiProcessor processor = mProcessor;
         if (processor != null)
             processor.start();
@@ -79,10 +106,15 @@ public class MidiPlayer extends Player {
         if (engine != null)
             engine.pause(false);
         startInternalTimer();
+        if (tailPending) {
+            scheduleTailStop();
+        }
     }
 
     @Override
     protected void internalStop() {
+        cancelTailStop();
+        tailPending = false;
         MidiProcessor processor = mProcessor;
         if (processor != null)
             processor.reset();
@@ -92,6 +124,17 @@ public class MidiPlayer extends Player {
             engine.resetSynthesizer();
         }
         stopInternalTimer();
+    }
+
+    private void cancelTailStop() {
+        tailHandler.removeCallbacks(tailCheck);
+    }
+
+    private void scheduleTailStop() {
+        tailHandler.removeCallbacks(tailCheck);
+        tailPending = true;
+        tailDeadlineMs = SystemClock.uptimeMillis() + TAIL_MAX_MS;
+        tailHandler.postDelayed(tailCheck, TAIL_INITIAL_MS);
     }
 
     synchronized void stopInternalTimer() {
@@ -135,6 +178,8 @@ public class MidiPlayer extends Player {
         if (released) {
             return;
         }
+        cancelTailStop();
+        tailPending = false;
         if (input == null) {
             Log.e(TAG, "playMidiFile: input is null");
             if (listener != null) {
@@ -150,6 +195,12 @@ public class MidiPlayer extends Player {
                 previous.stop();
                 previous.reset();
                 mProcessor = null;
+            }
+
+            // 换曲前让音频线程丢弃上一首还在队列里的 note 和残留 voice。
+            MusicBoxEngine engine = mEngine;
+            if (engine != null) {
+                engine.resetSynthesizer();
             }
 
             // File input = new File(midiFilePath);
@@ -204,6 +255,8 @@ public class MidiPlayer extends Player {
 
     public void releaseResource() {
         released = true;
+        cancelTailStop();
+        tailPending = false;
 
         // Stop the Player worker first so it can no longer start the processor
         // or the visualizer timer after teardown.
@@ -262,8 +315,10 @@ public class MidiPlayer extends Player {
         @Override
         public void onStop(boolean finished) {
             if (finished) {
-                Log.d(TAG, "onMidiEvent: Stop");
-                stop();
+                // MidiProcessor 已经结束，但合成器还有 release 尾音；不要立刻
+                // internalStop()，否则 pause + reset 会把尾音硬切掉。
+                Log.d(TAG, "MIDI finished; holding synth tail");
+                scheduleTailStop();
             }
         }
 

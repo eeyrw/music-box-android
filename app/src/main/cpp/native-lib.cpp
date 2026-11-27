@@ -225,3 +225,11 @@ Java_com_yuan_musicbox_audio_MusicBoxEngine_nativeResetSynthesizer(JNIEnv *env, 
         LOGE("Engine handle is invalid, call createEngine() to create a new one");
     }
 }
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_com_yuan_musicbox_audio_MusicBoxEngine_nativeIsSilent(JNIEnv *env, jclass clazz,
+                                                           jlong engine_handle) {
+    auto *engine = reinterpret_cast<MusicBoxEngine *>(engine_handle);
+    return engine && engine->isSilent() ? JNI_TRUE : JNI_FALSE;
+}
