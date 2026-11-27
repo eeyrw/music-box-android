@@ -10,11 +10,13 @@
 #include "AudioVisualCalc.h"
 
 #include <cstdint>
+#include <mutex>
 
 struct SynthEvent {
     enum Type : uint8_t {
         NoteOn,
-        NoteOff
+        NoteOff,
+        Reset
     } type;
 
     uint8_t note;
@@ -40,16 +42,15 @@ public:
 
     // 主线程或 MIDI 线程调用
     void postNoteOn(uint8_t note) {
-        SynthEvent evt{SynthEvent::NoteOn, note};
-        eventQueue.push(evt);
+        postEvent(SynthEvent{SynthEvent::NoteOn, note});
     }
 
     void noteOn(uint8_t note) {
-        NoteOn(&player.mainSynthesizer, note);
+        postNoteOn(note);
     };
 
     void resetSynthesizer() {
-        PlayerResetSynthesizer(&player);
+        postEvent(SynthEvent{SynthEvent::Reset, 0});
     }
 
     // From IRenderableAudio
@@ -62,17 +63,25 @@ public:
             while (eventQueue.pop(evt)) {
                 if (evt.type == SynthEvent::NoteOn) {
                     NoteOn(&player.mainSynthesizer, evt.note);
+                } else if (evt.type == SynthEvent::Reset) {
+                    PlayerResetSynthesizer(&player);
                 }
             }
             Player32kProc(&player);
             audioData[i] = (float) (player.mainSynthesizer.mixOut >> 8) / (float) 32768 * 0.5;
 
             // ======== 频谱 tap（新增） ========
-            pcmSamples[rawPCMTapPtr++] = audioData[i];
+            float tapSample = audioData[i];
+            if (!std::isfinite(tapSample)) {
+                tapSample = 0.0f;
+            }
+            pcmSamples[rawPCMTapPtr++] = std::max(-1.0f, std::min(1.0f, tapSample));
             if (rawPCMTapPtr == AUDIO_BLOCK) {
                 auto *block = visualInputSnapshot.beginWrite();
-                memcpy(block->samples, pcmSamples, sizeof(block->samples));
-                visualInputSnapshot.endWrite(block);
+                if (block != nullptr) {
+                    memcpy(block->samples, pcmSamples, sizeof(block->samples));
+                    visualInputSnapshot.endWrite(block);
+                }
                 rawPCMTapPtr = 0;
             }
             // =================================
@@ -96,11 +105,18 @@ public:
     }
 
 private:
+    void postEvent(const SynthEvent &event) {
+        // The queue is SPSC; serialize the (rare) multiple producer paths.
+        std::lock_guard<std::mutex> lock(mQueueMutex);
+        eventQueue.push(event);
+    }
+
     // Rendering objects
     int mChannelCount;
     int mSampleRate;
     Player player;
     LockFreeQueue<SynthEvent, 32> eventQueue;
+    std::mutex mQueueMutex;
     float pcmSamples[AUDIO_BLOCK];
     int rawPCMTapPtr = 0;
 };

@@ -18,6 +18,12 @@
 #define VISUAL_POINTS      256
 #define EXTRACT_INTERVAL_MS 20
 
+static_assert(SPECTRUM_BANDS > 1, "SPECTRUM_BANDS must be at least 2");
+static_assert(VISUAL_POINTS <= AUDIO_BLOCK, "VISUAL_POINTS must not exceed AUDIO_BLOCK");
+static_assert((AUDIO_BLOCK & (AUDIO_BLOCK - 1)) == 0, "FFT requires power-of-two AUDIO_BLOCK");
+
+static constexpr float DB_SILENCE = -120.0f;
+
 /*
  * =========================================================
  * 音频与可视化数据结构
@@ -51,9 +57,25 @@ struct Biquad {
     float z2 = 0.0f;
 
     inline float process(float x) {
+        if (!std::isfinite(x)) {
+            x = 0.0f;
+        }
         float y = b0 * x + z1;
         z1 = b1 * x - a1 * y + z2;
         z2 = b2 * x - a2 * y;
+
+        // 数值发散 / NaN 保护：一处坏样本不能永久污染滤波器状态
+        if (!std::isfinite(y) || !std::isfinite(z1) || !std::isfinite(z2)
+            || std::fabs(y) > 1e6f
+            || std::fabs(z1) > 1e6f || std::fabs(z2) > 1e6f) {
+            z1 = 0.0f;
+            z2 = 0.0f;
+            return 0.0f;
+        }
+
+        // 静音时避免 denormal 拖慢
+        if (std::fabs(z1) < 1e-20f) z1 = 0.0f;
+        if (std::fabs(z2) < 1e-20f) z2 = 0.0f;
         return y;
     }
 
@@ -144,10 +166,19 @@ struct FrameSmoother {
     }
 
     inline float process(float x) {
+        if (!std::isfinite(x)) {
+            x = 0.0f;
+        }
         if (x > value)
             value += attackAlpha * (x - value);
         else
             value += releaseAlpha * (x - value);
+
+        if (!std::isfinite(value)) {
+            value = 0.0f;
+        } else if (std::fabs(value) < 1e-20f) {
+            value = 0.0f;
+        }
         return value;
     }
 
@@ -244,13 +275,21 @@ public:
 
         for (int i = 0; i < AUDIO_BLOCK; i++) {
             float s = blk.samples[i];
+            if (!std::isfinite(s)) {
+                s = 0.0f;
+            }
+            s = std::max(-16.0f, std::min(16.0f, s));
             sumSq += s * s;
             peak = std::max(peak, std::fabs(s));
         }
 
-        // 线性 RMS / Peak 平滑
-        float rmsLin = rmsSmoother.process(std::sqrt(sumSq / AUDIO_BLOCK));
-        float peakLin = peakSmoother.process(peak);
+        // 线性 RMS / Peak 平滑（先夹住输入，避免 Inf 进入有状态的 smoother）
+        float rmsRaw = std::sqrt(std::max(0.0f, sumSq) / (float) AUDIO_BLOCK);
+        if (!std::isfinite(rmsRaw)) {
+            rmsRaw = 0.0f;
+        }
+        float rmsLin = rmsSmoother.process(std::min(rmsRaw, 16.0f));
+        float peakLin = peakSmoother.process(std::min(peak, 16.0f));
 
         float rmsDb = linearToDb(rmsLin);
         float peakDb = linearToDb(peakLin);
@@ -259,10 +298,10 @@ public:
 
         // Peak Hold
         if (peakDb >= peakHoldDb) {
-            peakHoldDb = peakDb;
+            peakHoldDb = std::min(peakDb, 0.0f);
             lastPeakTimeMs = nowMs;
         } else if (nowMs - lastPeakTimeMs > PEAK_HOLD_MS) {
-            peakHoldDb -= PEAK_FALL_DB;
+            peakHoldDb = std::max(DB_FLOOR, peakHoldDb - PEAK_FALL_DB);
             if (peakHoldDb < peakDb)
                 peakHoldDb = peakDb;
         }
@@ -288,7 +327,9 @@ public:
         lastPeakTimeMs = 0;
 
         if (auto *pFrame = snapshot.beginWrite()) {
-            std::memset(pFrame, 0, sizeof(VuLevel));
+            pFrame->rmsDb = DB_FLOOR;
+            pFrame->peakDb = DB_FLOOR;
+            pFrame->peakHoldDb = DB_FLOOR;
             snapshot.endWrite(pFrame);
         }
     }
@@ -307,7 +348,14 @@ private:
     static constexpr float PEAK_FALL_DB = 1.2f;
 
     inline float linearToDb(float x) {
-        return 20.0f * std::log10(std::max(1e-6f, x));
+        if (!std::isfinite(x) || x <= 1e-6f) {
+            return DB_SILENCE;
+        }
+        float db = 20.0f * std::log10(x);
+        if (!std::isfinite(db)) {
+            return DB_SILENCE;
+        }
+        return std::max(DB_SILENCE, std::min(0.0f, db));
     }
 
     // 简单时间获取函数，可根据实际平台改
@@ -329,6 +377,12 @@ private:
 class FrameSpectrumProcessor4th {
 public:
     FrameSpectrumProcessor4th() {
+        for (int b = 0; b < SPECTRUM_BANDS; b++) {
+            for (int h = 0; h < HISTORY_FRAMES; h++) {
+                history[h][b] = DB_SILENCE;
+            }
+            lastDb[b] = DB_SILENCE;
+        }
         initFilters();
         for (int i = 0; i < SPECTRUM_BANDS; i++)
             smoothers[i] = FrameSmoother(EXTRACT_INTERVAL_MS, 20.f, 100.f);
@@ -342,9 +396,18 @@ public:
         // 样本级能量累加
         for (int i = 0; i < AUDIO_BLOCK; i++) {
             float x = blk.samples[i];
+            if (!std::isfinite(x)) {
+                x = 0.0f;
+            }
+            x = std::max(-16.0f, std::min(16.0f, x));
             for (int b = 0; b < SPECTRUM_BANDS; b++) {
                 float y = filters[b].process(x);
-                energy[b] += y * y;
+                float e = y * y;
+                if (std::isfinite(e) && e < 1e12f) {
+                    energy[b] += e;
+                } else {
+                    filters[b].reset();
+                }
             }
         }
 
@@ -352,11 +415,36 @@ public:
         if (!pFrame) return;
 
         for (int b = 0; b < SPECTRUM_BANDS; b++) {
-            float rms = std::sqrt(energy[b] / AUDIO_BLOCK);
-            float lin = smoothers[b].process(rms);
-            pFrame->bands[b] = 20.0f * std::log10f(lin + 1e-6f);
+            float rms = std::sqrt(std::max(0.0f, energy[b]) / (float) AUDIO_BLOCK);
+            if (!std::isfinite(rms)) {
+                rms = 0.0f;
+            }
+            float lin = smoothers[b].process(std::min(rms, 16.0f));
+            float db = 20.0f * std::log10f(std::max(lin, 1e-6f));
+            if (!std::isfinite(db)) {
+                db = DB_SILENCE;
+            }
+            db = std::max(DB_SILENCE, std::min(0.0f, db));
+
+            // 单帧中值：拒绝瞬态 click 造成的“整屏闪一下”
+            history[historyIndex][b] = db;
+            float a = history[0][b];
+            float c = history[1][b];
+            float d = history[2][b];
+            float med = std::max(std::min(a, c), std::min(std::max(a, c), d));
+
+            // 斜率限制：上升 9dB/帧，下降 12dB/帧
+            float prev = lastDb[b];
+            if (med > prev + MAX_RISE_DB_PER_FRAME) {
+                med = prev + MAX_RISE_DB_PER_FRAME;
+            } else if (med < prev - MAX_FALL_DB_PER_FRAME) {
+                med = prev - MAX_FALL_DB_PER_FRAME;
+            }
+            lastDb[b] = med;
+            pFrame->bands[b] = med;
         }
 
+        historyIndex = (historyIndex + 1) % HISTORY_FRAMES;
         spectrumSnapshot.endWrite(pFrame);
     }
 
@@ -365,10 +453,17 @@ public:
         for (int b = 0; b < SPECTRUM_BANDS; b++) {
             filters[b].reset();
             smoothers[b].reset(0.0f);
+            for (int h = 0; h < HISTORY_FRAMES; h++) {
+                history[h][b] = DB_SILENCE;
+            }
+            lastDb[b] = DB_SILENCE;
         }
+        historyIndex = 0;
 
         if (auto *pFrame = spectrumSnapshot.beginWrite()) {
-            std::memset(pFrame->bands, 0, sizeof(pFrame->bands));
+            for (float &band : pFrame->bands) {
+                band = DB_SILENCE;
+            }
             spectrumSnapshot.endWrite(pFrame);
         }
     }
@@ -376,35 +471,63 @@ public:
     PinnedSnapshot<SpectrumFrame> spectrumSnapshot;
 
 private:
+    static constexpr int HISTORY_FRAMES = 3;
+    static constexpr float MAX_RISE_DB_PER_FRAME = 9.0f;
+    static constexpr float MAX_FALL_DB_PER_FRAME = 12.0f;
+
     MultiBiquad filters[SPECTRUM_BANDS];
     FrameSmoother smoothers[SPECTRUM_BANDS];
     float freqs[SPECTRUM_BANDS]{};
+    float history[HISTORY_FRAMES][SPECTRUM_BANDS]{};
+    float lastDb[SPECTRUM_BANDS]{};
+    int historyIndex = 0;
 
     void initFilters() {
-        float fMin = 50.0f;
-        float fMax = 12000.0f;
-        float octaves = std::log2(fMax / fMin);
-        float bandsPerOctave = SPECTRUM_BANDS / octaves;
+        const float fMin = 50.0f;
+        const float nyquist = 0.5f * (float) SAMPLE_RATE;
+        const float fMax = std::min(12000.0f, nyquist * 0.9f);
+        const float range = std::max(fMax / fMin, 1.01f);
+        const float octaves = std::max(0.1f, std::log2(range));
+        const float bandsPerOctave = (float) SPECTRUM_BANDS / octaves;
+
+        float qDen = std::pow(2.0f, 1.0f / bandsPerOctave) - 1.0f;
+        float q = (qDen > 1e-4f) ? (1.0f / qDen) : 12.0f;
+        // 高 Q 会让瞬态长时间振铃，视觉频谱没有必要那么窄
+        q = std::max(0.5f, std::min(12.0f, q));
 
         for (int i = 0; i < SPECTRUM_BANDS; i++) {
-            float t = (float)i / (SPECTRUM_BANDS - 1);
-            float fc = fMin * std::pow(fMax / fMin, t);
+            float t = (float) i / (float) (SPECTRUM_BANDS - 1);
+            float fc = fMin * std::pow(range, t);
+            if (!(fc > 0.0f) || fc >= nyquist) {
+                fc = nyquist * 0.5f;
+            }
             freqs[i] = fc;
 
-            float Q = 1.0f / (std::pow(2.0f, 1.0f / bandsPerOctave) - 1.0f);
             for (int s = 0; s < 2; s++)
-                makeBandpass(filters[i].stages[s], fc, Q);
+                makeBandpass(filters[i].stages[s], fc, q);
         }
     }
 
     void makeBandpass(Biquad& bq, float fc, float q) {
         float w0 = 2.0f * M_PI * fc / SAMPLE_RATE;
         float alpha = std::sinf(w0) / (2.0f * q);
+        float a0 = 1.0f + alpha;
+
+        // 不稳定/非法参数直接旁路，绝不让极点在单位圆外
+        if (!std::isfinite(alpha) || !(alpha > 0.0f) || !(a0 > 1e-6f)
+            || !(fc > 0.0f) || !(fc < 0.5f * SAMPLE_RATE)) {
+            bq.b0 = 0.0f;
+            bq.b1 = 0.0f;
+            bq.b2 = 0.0f;
+            bq.a1 = 0.0f;
+            bq.a2 = 0.0f;
+            bq.reset();
+            return;
+        }
 
         float b0 = alpha;
         float b1 = 0.0f;
         float b2 = -alpha;
-        float a0 = 1.0f + alpha;
         float a1 = -2.0f * std::cosf(w0);
         float a2 = 1.0f - alpha;
 
@@ -413,6 +536,7 @@ private:
         bq.b2 = b2 / a0;
         bq.a1 = a1 / a0;
         bq.a2 = a2 / a0;
+        bq.reset();
     }
 };
 
@@ -425,45 +549,75 @@ class SpectrumProcessorFFT {
 public:
     SpectrumProcessorFFT() {
         N = AUDIO_BLOCK;
-
-        for (int i = 0; i < SPECTRUM_BANDS; i++) {
-            float t = (float)i / SPECTRUM_BANDS;
-            bandBins[i] = std::min((int) (t * (N / 2)), N / 2 - 1);
-            smoothers[i] = FrameSmoother(EXTRACT_INTERVAL_MS, 30.f, 120.f);
+        fftBuffer.resize(N);
+        window.resize(N);
+        for (int i = 0; i < N; i++) {
+            window[i] = 0.5f * (1.0f - std::cos(2.0f * M_PI * i / (N - 1)));
         }
 
-        window.resize(N);
-        for (int i = 0; i < N; i++)
-            window[i] = 0.5f * (1.0f - std::cos(2.0f * M_PI * i / (N - 1)));
+        const float nyquist = 0.5f * (float) SAMPLE_RATE;
+
+        for (int b = 0; b < SPECTRUM_BANDS; b++) {
+            // FFT 使用线性频率轴：0 ~ Nyquist
+            float f0 = nyquist * (float) b / (float) SPECTRUM_BANDS;
+            float f1 = nyquist * (float) (b + 1) / (float) SPECTRUM_BANDS;
+
+            int bin0 = (int) (f0 * (float) N / (float) SAMPLE_RATE);
+            int bin1 = (int) (f1 * (float) N / (float) SAMPLE_RATE);
+            bin0 = std::max(1, std::min(N / 2 - 1, bin0));
+            bin1 = std::max(bin0, std::min(N / 2 - 1, bin1));
+
+            bandStart[b] = bin0;
+            bandEnd[b] = bin1;
+            smoothers[b] = FrameSmoother(EXTRACT_INTERVAL_MS, 30.f, 120.f);
+        }
     }
 
     void processBlock(const AudioBlock& blk) {
-        std::vector<std::complex<float>> x(N);
+        for (int i = 0; i < N; i++) {
+            float s = blk.samples[i];
+            if (!std::isfinite(s)) {
+                s = 0.0f;
+            }
+            s = std::max(-16.0f, std::min(16.0f, s));
+            fftBuffer[i] = std::complex<float>(s * window[i], 0.0f);
+        }
 
-        for (int i = 0; i < N; i++)
-            x[i] = { blk.samples[i] * window[i], 0.0f };
-
-        fftRecursive(x);
+        fft(fftBuffer);
 
         auto* pFrame = spectrumSnapshot.beginWrite();
         if (!pFrame) return;
 
         for (int b = 0; b < SPECTRUM_BANDS; b++) {
-            float mag = std::abs(x[bandBins[b]]) / N;
-            float lin = smoothers[b].process(mag);
-            pFrame->bands[b] = 20.0f * std::log10f(lin + 1e-6f);
+            float mag = 0.0f;
+            for (int bin = bandStart[b]; bin <= bandEnd[b]; bin++) {
+                float m = std::abs(fftBuffer[bin]) * 2.0f / (float) N;
+                if (std::isfinite(m)) {
+                    mag = std::max(mag, m);
+                }
+            }
+
+            float lin = smoothers[b].process(std::min(mag, 16.0f));
+            float db = 20.0f * std::log10f(std::max(lin, 1e-6f));
+            if (!std::isfinite(db)) {
+                db = DB_SILENCE;
+            }
+            pFrame->bands[b] = std::max(DB_SILENCE, std::min(0.0f, db));
         }
 
         spectrumSnapshot.endWrite(pFrame);
     }
 
-    // ⭐ reset = 清空 frame smoother 历史 + GUI 输出
+    // 清空 frame smoother 历史 + GUI 输出
     void reset() {
-        for (int b = 0; b < SPECTRUM_BANDS; b++)
+        for (int b = 0; b < SPECTRUM_BANDS; b++) {
             smoothers[b].reset(0.0f);
+        }
 
         if (auto *pFrame = spectrumSnapshot.beginWrite()) {
-            std::memset(pFrame->bands, 0, sizeof(pFrame->bands));
+            for (float &band : pFrame->bands) {
+                band = DB_SILENCE;
+            }
             spectrumSnapshot.endWrite(pFrame);
         }
     }
@@ -472,31 +626,40 @@ public:
 
 private:
     int N{};
-    int bandBins[SPECTRUM_BANDS]{};
+    int bandStart[SPECTRUM_BANDS]{};
+    int bandEnd[SPECTRUM_BANDS]{};
     FrameSmoother smoothers[SPECTRUM_BANDS];
     std::vector<float> window;
+    std::vector<std::complex<float>> fftBuffer;
 
-    void fftRecursive(std::vector<std::complex<float>> &a) {
-        int n = a.size();
-        if (n <= 1) return;
+    void fft(std::vector<std::complex<float>>& a) {
+        const int n = (int) a.size();
 
-        std::vector<std::complex<float>> a0(n / 2), a1(n / 2);
-        for (int i = 0; i < n / 2; i++) {
-            a0[i] = a[i * 2];
-            a1[i] = a[i * 2 + 1];
+        for (int i = 1, j = 0; i < n; i++) {
+            int bit = n >> 1;
+            for (; j & bit; bit >>= 1) {
+                j ^= bit;
+            }
+            j ^= bit;
+            if (i < j) {
+                std::swap(a[i], a[j]);
+            }
         }
 
-        fftRecursive(a0);
-        fftRecursive(a1);
+        for (int len = 2; len <= n; len <<= 1) {
+            const float ang = -2.0f * (float) M_PI / (float) len;
+            const std::complex<float> wlen(std::cos(ang), std::sin(ang));
 
-        for (int k = 0; k < n / 2; k++) {
-            std::complex<float> w(
-                    std::cos(-2.0f * M_PI * k / n),
-                    std::sin(-2.0f * M_PI * k / n)
-            );
-            auto t = w * a1[k];
-            a[k] = a0[k] + t;
-            a[k + n / 2] = a0[k] - t;
+            for (int i = 0; i < n; i += len) {
+                std::complex<float> w(1.0f, 0.0f);
+                for (int j = 0; j < len / 2; j++) {
+                    std::complex<float> u = a[i + j];
+                    std::complex<float> v = a[i + j + len / 2] * w;
+                    a[i + j] = u + v;
+                    a[i + j + len / 2] = u - v;
+                    w *= wlen;
+                }
+            }
         }
     }
 };

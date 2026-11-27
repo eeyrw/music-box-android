@@ -1,4 +1,43 @@
 <resources>
     <string name="app_name">Music Box</string>
     <string name="titlebar_text">WaveTable Synthesizer Music Box</string>
+    <string name="camera_permission_required">需要相机权限才能扫描二维码</string>
+
+    <string name="files_count">%1$d 首</string>
+    <string name="empty_search">没有找到匹配的 MIDI 文件</string>
+    <string name="empty_title">还没有选择曲目</string>
+    <string name="empty_desc">从示例曲库或本地文件中选择一首 MIDI 开始播放</string>
+    <string name="browse_library">浏览曲库</string>
+    <string name="reset">重置</string>
+    <string name="done">完成</string>
+    <string name="qr_title">扫描二维码</string>
+    <string name="qr_hint">将二维码对准取景框</string>
+    <string name="torch_on">关闭手电筒</string>
+    <string name="torch_off">打开手电筒</string>
+    <string name="back">返回</string>
+    <string name="action_play">播放</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_stop">停止</string>
+    <string name="action_more">更多</string>
+    <string name="action_settings">设置</string>
+    <string name="music_note">音符</string>
+    <string name="scan_preview">扫描预览</string>
+    <string name="no_track">未选择曲目</string>
+    <string name="qr_song">扫码曲目</string>
+    <string name="transpose_title">移调</string>
+    <string name="transpose_button">移调</string>
+    <string name="transpose_chip">移调 %1$s</string>
+    <string name="transpose_current">当前：%1$d 半音</string>
+    <string name="transpose_hint">拖动滑块即时移调，范围 -24 ~ +24 半音</string>
+    <string name="time_default">00:00 / 00:00</string>
+    <string name="time_pair">%1$s / %2$s</string>
+    <string name="file_list_title">MIDI 曲库</string>
+    <string name="status_ready">READY</string>
+    <string name="status_loading">LOADING</string>
+    <string name="status_playing">PLAYING</string>
+    <string name="status_paused">PAUSED</string>
+    <string name="status_stopped">STOPPED</string>
+    <string name="menu_choose_sample">播放示例曲目</string>
+    <string name="menu_choose_file">打开本地 MIDI</string>
+    <string name="menu_scan_qr">扫描二维码曲目</string>
 </resources>

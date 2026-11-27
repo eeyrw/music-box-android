@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- 金色五角星 -->
+    <path
+        android:fillColor="#FFC857"
+        android:strokeColor="#FFB300"
+        android:strokeWidth="1.4"
+        android:pathData="M32,7 L36.7,24.5 L58,24.5 L41,36 L48.9,57 L32,45.5 L15.1,57 L23,36 L6,24.5 L27.3,24.5 Z" />
+    <path
+        android:fillColor="#FFE7A3"
+        android:pathData="M32,16 L34.8,27 L46.5,27 L37.2,34.1 L41.4,45.5 L32,38.7 L22.6,45.5 L26.8,34.1 L17.5,27 L29.2,27 Z" />
+</vector>

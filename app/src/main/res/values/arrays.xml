@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="spectrum_names">
+        <item>滤波器组（平滑）</item>
+        <item>FFT（锐利）</item>
+    </string-array>
+
+    <string-array name="spectrum_keys">
+        <item>filterbank</item>
+        <item>fft</item>
+    </string-array>
+</resources>

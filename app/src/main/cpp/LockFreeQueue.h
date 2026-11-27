@@ -7,6 +7,7 @@
 
 template<typename T, size_t Capacity>
 class LockFreeQueue {
+    static_assert(Capacity >= 2, "Capacity must be at least 2");
     static_assert((Capacity & (Capacity - 1)) == 0,
                   "Capacity must be power of 2");
 

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F2"
+    android:background="?attr/skinBackground"
     android:keepScreenOn="true">
 
     <!-- ================= Header ================= -->
@@ -11,10 +11,13 @@
         android:id="@+id/header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/colorPrimaryDark"
+        android:background="@drawable/bg_header"
+        android:elevation="6dp"
         android:gravity="center_vertical"
+        android:minHeight="72dp"
         android:orientation="horizontal"
-        android:padding="12dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -30,127 +33,237 @@
                 android:id="@+id/tvPlayStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:alpha="0.85"
-                android:text="PLAYING"
-                android:textColor="@android:color/white"
-                android:textSize="14sp"
+                android:letterSpacing="0.2"
+                android:text="@string/status_ready"
+                android:textColor="?attr/skinTextSecondary"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvFileName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="No MIDI file selected"
-                android:textColor="@android:color/white"
+                android:text="@string/no_track"
+                android:textColor="?attr/skinTextPrimary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- 右侧齿轮按钮 -->
-        <ImageButton
-            android:id="@+id/btnSettings"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Settings"
-            android:padding="8dp"
-            android:src="@drawable/ic_settings"
-            app:tint="@android:color/white" />
-
-    </LinearLayout>
-
-    <!-- ================= Audio Meter ================= -->
-    <com.customview.graph.AudioMeterView
-        android:id="@+id/audio_meter"
-        android:layout_width="0dp"
-        android:layout_height="120dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header" />
-
-    <!-- ================= Piano Roll（自适应核心） ================= -->
-    <com.customview.graph.PianoRollView
-        android:id="@+id/pianoRollView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/transport"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/audio_meter" />
-
-    <!-- ================= Transport ================= -->
-    <LinearLayout
-        android:id="@+id/transport"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        app:layout_constraintBottom_toTopOf="@id/transposePanel"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <ImageButton
-            android:id="@+id/btnPlay"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Play"
-            android:src="@drawable/ic_play" />
-
-        <ImageButton
-            android:id="@+id/btnPause"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginHorizontal="16dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Pause"
-            android:src="@drawable/ic_pause" />
-
-        <ImageButton
-            android:id="@+id/btnStop"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Stop"
-            android:src="@drawable/ic_stop" />
 
         <ImageButton
             android:id="@+id/btnMore"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="More"
-            android:src="@drawable/ic_more_horiz_24" />
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_circle_ghost"
+            android:contentDescription="@string/action_more"
+            android:padding="12dp"
+            android:src="@drawable/ic_more_horiz_24"
+            app:tint="?attr/skinTextSecondary" />
+
+        <!-- 右侧齿轮按钮 -->
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_ghost"
+            android:contentDescription="@string/action_settings"
+            android:padding="12dp"
+            android:src="@drawable/ic_settings"
+            app:tint="?attr/skinTextSecondary" />
+
     </LinearLayout>
 
-    <!-- ================= Transpose ================= -->
+    <!-- ================= Audio Meter ================= -->
+    <com.yuan.musicbox.ui.view.AudioMeterView
+        android:id="@+id/audio_meter"
+        android:layout_width="0dp"
+        android:layout_height="120dp"
+        android:background="?attr/skinSurface"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header" />
+
+    <View
+        android:id="@+id/meterDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="?attr/skinDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/audio_meter" />
+
+    <!-- ================= Piano Roll（自适应核心） ================= -->
+    <com.yuan.musicbox.ui.view.PianoRollView
+        android:id="@+id/pianoRollView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/transportPanel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/meterDivider" />
+
+    <!-- ================= Empty state ================= -->
     <LinearLayout
-        android:id="@+id/transposePanel"
+        android:id="@+id/emptyState"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        app:layout_constraintBottom_toTopOf="@id/transportPanel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/meterDivider">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="22dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:alpha="0.6"
+                android:contentDescription="@string/music_note"
+                android:src="@drawable/ic_music_note"
+                app:tint="?attr/skinTextSecondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/empty_title"
+                android:textColor="?attr/skinTextPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="210dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="@string/empty_desc"
+                android:textColor="?attr/skinTextSecondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btnEmptyBrowse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_button_primary"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="44dp"
+                android:paddingHorizontal="26dp"
+                android:text="@string/browse_library"
+                android:textColor="?attr/skinBackground"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ================= Transport + Timeline ================= -->
+    <LinearLayout
+        android:id="@+id/transportPanel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp"
+        android:paddingTop="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <TextView
-            android:id="@+id/tvTransposeValue"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="0 half-tone"
-            android:textSize="14sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp">
 
-        <com.customview.graph.TransposeSliderView
-            android:id="@+id/transposeSlider"
+            <ProgressBar
+                android:id="@+id/playbackProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="4dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="0"
+                android:progressBackgroundTint="?attr/skinDivider"
+                android:progressTint="?attr/skinPrimary" />
+
+            <TextView
+                android:id="@+id/tvTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="monospace"
+                android:text="@string/time_default"
+                android:textColor="?attr/skinTextSecondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/transport"
             android:layout_width="match_parent"
-            android:layout_height="60dp" />
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="14dp">
 
+            <ImageButton
+                android:id="@+id/btnPlay"
+                android:layout_width="62dp"
+                android:layout_height="62dp"
+                android:background="@drawable/bg_circle_accent"
+                android:contentDescription="@string/action_play"
+                android:padding="16dp"
+                android:src="@drawable/ic_play"
+                app:tint="?attr/skinBackground" />
+
+            <ImageButton
+                android:id="@+id/btnPause"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="22dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="@string/action_pause"
+                android:padding="14dp"
+                android:src="@drawable/ic_pause"
+                app:tint="?attr/skinTextPrimary" />
+
+            <ImageButton
+                android:id="@+id/btnStop"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="@string/action_stop"
+                android:padding="14dp"
+                android:src="@drawable/ic_stop"
+                app:tint="?attr/skinTextPrimary" />
+
+            <ImageButton
+                android:id="@+id/btnTranspose"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="@string/transpose_button"
+                android:padding="14dp"
+                android:src="@drawable/ic_transpose"
+                app:tint="?attr/skinTextPrimary" />
+        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

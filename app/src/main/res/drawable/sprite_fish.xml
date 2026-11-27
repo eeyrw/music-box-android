@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FFB74D"
+        android:pathData="M10,32 C20,17 42,17 52,32 C42,47 20,47 10,32 Z" />
+    <!-- 腹部高光 -->
+    <path
+        android:fillColor="#66FFF3E0"
+        android:pathData="M18,36 C26,43 38,43 46,36 C40,45 24,45 18,36 Z" />
+    <!-- 尾巴 / 背鳍 -->
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M50,32 L62,21 L58,32 L62,43 Z" />
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M28,20 L34,10 L38,22 Z" />
+    <!-- 眼睛 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23,30 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <path
+        android:fillColor="#1B1B1B"
+        android:pathData="M23,30 m-1.7,0 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0" />
+    <!-- 笑容 -->
+    <path
+        android:strokeColor="#FFE0B2"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M34,28 C38,30 38,34 34,36" />
+</vector>

@@ -1,6 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#FF5722</color>
-    <color name="colorPrimaryDark">#03A9F4</color>
-    <color name="colorAccent">#3F51B5</color>
+    <!-- ============ 默认皮肤：琥珀 ============ -->
+    <color name="colorPrimary">#FFC857</color>
+    <color name="colorAccent">#4FC3F7</color>
+
+    <color name="colorBackground">#0E1116</color>
+    <color name="colorSurface">#161B22</color>
+    <color name="colorSurfaceElevated">#1F2630</color>
+    <color name="colorHeaderStart">#1E2A38</color>
+    <color name="colorHeaderEnd">#0E1116</color>
+
+    <color name="colorTextPrimary">#F5F7FA</color>
+    <color name="colorTextSecondary">#9AA4B2</color>
+    <color name="colorDivider">#232B36</color>
+    <color name="colorGrid">#22FFFFFF</color>
+    <color name="colorGridStrong">#55FFFFFF</color>
+    <color name="colorMeterHigh">#FF5252</color>
+    <color name="colorKeyWhite">#FFF3D6</color>
+    <color name="colorKeyBlack">#1B222B</color>
+    <color name="colorKeyBorder">#3B4654</color>
+
+    <!-- ============ 海青 ============ -->
+    <color name="ocean_primary">#4FC3F7</color>
+    <color name="ocean_accent">#FFC857</color>
+    <color name="ocean_background">#08111A</color>
+    <color name="ocean_surface">#101C28</color>
+    <color name="ocean_surfaceElevated">#182A3A</color>
+    <color name="ocean_headerStart">#143447</color>
+    <color name="ocean_headerEnd">#08111A</color>
+    <color name="ocean_textPrimary">#EAF6FF</color>
+    <color name="ocean_textSecondary">#8FB0C4</color>
+    <color name="ocean_divider">#1C3040</color>
+    <color name="ocean_grid">#22FFFFFF</color>
+    <color name="ocean_gridStrong">#55FFFFFF</color>
+    <color name="ocean_meterHigh">#FF5252</color>
+    <color name="ocean_keyWhite">#DDF4FF</color>
+    <color name="ocean_keyBlack">#0A1722</color>
+    <color name="ocean_keyBorder">#2B4B63</color>
+
+    <!-- ============ 玫瑰 ============ -->
+    <color name="rose_primary">#FF79A8</color>
+    <color name="rose_accent">#7AD7F0</color>
+    <color name="rose_background">#140E14</color>
+    <color name="rose_surface">#1E151E</color>
+    <color name="rose_surfaceElevated">#2A1E2A</color>
+    <color name="rose_headerStart">#3A1E30</color>
+    <color name="rose_headerEnd">#140E14</color>
+    <color name="rose_textPrimary">#FFF2F7</color>
+    <color name="rose_textSecondary">#C6A9B8</color>
+    <color name="rose_divider">#382432</color>
+    <color name="rose_grid">#22FFFFFF</color>
+    <color name="rose_gridStrong">#55FFFFFF</color>
+    <color name="rose_meterHigh">#FF5252</color>
+    <color name="rose_keyWhite">#FFE8F2</color>
+    <color name="rose_keyBlack">#261622</color>
+    <color name="rose_keyBorder">#5A3248</color>
+
+    <!-- ============ 森林 ============ -->
+    <color name="forest_primary">#7BD88F</color>
+    <color name="forest_accent">#FFC857</color>
+    <color name="forest_background">#0B120E</color>
+    <color name="forest_surface">#131D16</color>
+    <color name="forest_surfaceElevated">#1C2B21</color>
+    <color name="forest_headerStart">#173524</color>
+    <color name="forest_headerEnd">#0B120E</color>
+    <color name="forest_textPrimary">#EFFAF2</color>
+    <color name="forest_textSecondary">#9DB8A6</color>
+    <color name="forest_divider">#22372B</color>
+    <color name="forest_grid">#22FFFFFF</color>
+    <color name="forest_gridStrong">#55FFFFFF</color>
+    <color name="forest_meterHigh">#FF6B6B</color>
+    <color name="forest_keyWhite">#E9F8EA</color>
+    <color name="forest_keyBlack">#0F1E15</color>
+    <color name="forest_keyBorder">#31513C</color>
+
+    <!-- ============ 圣诞 ============ -->
+    <color name="xmas_primary">#E5484D</color>
+    <color name="xmas_accent">#FFD166</color>
+    <color name="xmas_background">#07120C</color>
+    <color name="xmas_surface">#0F1E16</color>
+    <color name="xmas_surfaceElevated">#172B20</color>
+    <color name="xmas_headerStart">#143A24</color>
+    <color name="xmas_headerEnd">#07120C</color>
+    <color name="xmas_textPrimary">#F4FBF6</color>
+    <color name="xmas_textSecondary">#A6C0B0</color>
+    <color name="xmas_divider">#1E3A2A</color>
+    <color name="xmas_grid">#22FFFFFF</color>
+    <color name="xmas_gridStrong">#55FFFFFF</color>
+    <color name="xmas_meterHigh">#FF6B6B</color>
+    <color name="xmas_keyWhite">#F2FFF5</color>
+    <color name="xmas_keyBlack">#0C1D12</color>
+    <color name="xmas_keyBorder">#2C5539</color>
+
+    <!-- ============ 枫叶 ============ -->
+    <color name="maple_primary">#F26430</color>
+    <color name="maple_accent">#FFC857</color>
+    <color name="maple_background">#1A0F0A</color>
+    <color name="maple_surface">#25160E</color>
+    <color name="maple_surfaceElevated">#32200F</color>
+    <color name="maple_headerStart">#4A2410</color>
+    <color name="maple_headerEnd">#1A0F0A</color>
+    <color name="maple_textPrimary">#FFF4EA</color>
+    <color name="maple_textSecondary">#D3B29A</color>
+    <color name="maple_divider">#3B2418</color>
+    <color name="maple_grid">#22FFFFFF</color>
+    <color name="maple_gridStrong">#55FFFFFF</color>
+    <color name="maple_meterHigh">#FF5252</color>
+    <color name="maple_keyWhite">#FFEFDE</color>
+    <color name="maple_keyBlack">#29170F</color>
+    <color name="maple_keyBorder">#5B3420</color>
 </resources>

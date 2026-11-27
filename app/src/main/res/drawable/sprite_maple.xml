@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- 叶柄 -->
+    <path
+        android:fillColor="#7A4A2B"
+        android:pathData="M30.5,42 H33.5 V63 H30.5 Z" />
+    <!-- 经典 11 角枫叶轮廓 -->
+    <path
+        android:fillColor="#E85D2A"
+        android:strokeColor="#B23A1C"
+        android:strokeWidth="1"
+        android:pathData="M32,2 L36,12 L43,8 L42,17 L52,13 L48,24 L60,28 L50,33 L56,44 L43,40 L36,52 L32,45 L28,52 L21,40 L8,44 L14,33 L4,28 L16,24 L12,13 L22,17 L21,8 L28,12 Z" />
+    <!-- 叶脉 -->
+    <path
+        android:strokeColor="#A33A1E"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M32,44 L32,8 M32,34 L43,13 M32,34 L21,13 M32,30 L51,15 M32,30 L13,15 M32,40 L55,43 M32,40 L9,43" />
+</vector>

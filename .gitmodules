@@ -1,6 +1,3 @@
 [submodule "oboe"]
 	path = oboe
 	url = https://github.com/google/oboe
-[submodule "MidiDroid"]
-	path = MidiDroid
-	url = https://github.com/eeyrw/MidiDroid.git

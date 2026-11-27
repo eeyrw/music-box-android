@@ -10,6 +10,14 @@
 .DS_Store
 /build
 release
+/.commandcode
+/keystore.properties
+/release.keystore
+*.jks
+*.keystore
 /captures
 .externalNativeBuild
 .cxx
+/MidiDroid/.idea
+/MidiDroid/out/
+/gradle/gradle-daemon-jvm.properties

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- 胡子 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,34 C10,44 14,58 32,60 C50,58 54,44 48,34 C44,42 38,44 32,44 C26,44 20,42 16,34 Z" />
+    <!-- 脸 -->
+    <path
+        android:fillColor="#FFD2A6"
+        android:pathData="M20,24 H44 V38 C44,44 38,48 32,48 C26,48 20,44 20,38 Z" />
+    <!-- 帽子 -->
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M14,22 L50,22 L44,6 C42,2 38,2 36,6 C34,10 30,10 28,6 C26,2 22,2 20,6 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,4 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,20 H52 A3,3 0 0,1 52,26 H12 A3,3 0 0,1 12,20 Z" />
+    <!-- 眼睛 -->
+    <path
+        android:fillColor="#1B1B1B"
+        android:pathData="M26,31 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path
+        android:fillColor="#1B1B1B"
+        android:pathData="M38,31 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <!-- 鼻子 -->
+    <path
+        android:fillColor="#E5484D"
+        android:pathData="M32,35 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <!-- 八字胡 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,39 C28,36 30,40 32,40 C34,40 36,36 40,39 C37,44 27,44 24,39 Z" />
+</vector>

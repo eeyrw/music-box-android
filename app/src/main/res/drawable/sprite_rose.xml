@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- 叶片 -->
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M32,51 C23,51 15,55 11,60 C20,62 30,58 32,55 Z" />
+    <path
+        android:fillColor="#388E3C"
+        android:pathData="M32,51 C41,51 49,55 53,60 C44,62 34,58 32,55 Z" />
+    <path
+        android:strokeColor="#1B5E20"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M32,55 L17,61 M32,55 L47,61" />
+    <!-- 五片旋转花瓣 -->
+    <group
+        android:pivotX="32"
+        android:pivotY="32">
+        <path
+            android:fillColor="#FFB0C7"
+            android:strokeColor="#FF7FA5"
+            android:strokeWidth="0.8"
+            android:pathData="M24,14 C26,6 30,3 32,3 C34,3 38,6 40,14 C42,22 39,30 32,34 C25,30 22,22 24,14 Z" />
+    </group>
+    <group
+        android:pivotX="32"
+        android:pivotY="32"
+        android:rotation="72">
+        <path
+            android:fillColor="#FFB0C7"
+            android:strokeColor="#FF7FA5"
+            android:strokeWidth="0.8"
+            android:pathData="M24,14 C26,6 30,3 32,3 C34,3 38,6 40,14 C42,22 39,30 32,34 C25,30 22,22 24,14 Z" />
+    </group>
+    <group
+        android:pivotX="32"
+        android:pivotY="32"
+        android:rotation="144">
+        <path
+            android:fillColor="#FFB0C7"
+            android:strokeColor="#FF7FA5"
+            android:strokeWidth="0.8"
+            android:pathData="M24,14 C26,6 30,3 32,3 C34,3 38,6 40,14 C42,22 39,30 32,34 C25,30 22,22 24,14 Z" />
+    </group>
+    <group
+        android:pivotX="32"
+        android:pivotY="32"
+        android:rotation="216">
+        <path
+            android:fillColor="#FFB0C7"
+            android:strokeColor="#FF7FA5"
+            android:strokeWidth="0.8"
+            android:pathData="M24,14 C26,6 30,3 32,3 C34,3 38,6 40,14 C42,22 39,30 32,34 C25,30 22,22 24,14 Z" />
+    </group>
+    <group
+        android:pivotX="32"
+        android:pivotY="32"
+        android:rotation="288">
+        <path
+            android:fillColor="#FFB0C7"
+            android:strokeColor="#FF7FA5"
+            android:strokeWidth="0.8"
+            android:pathData="M24,14 C26,6 30,3 32,3 C34,3 38,6 40,14 C42,22 39,30 32,34 C25,30 22,22 24,14 Z" />
+    </group>
+    <!-- 花心 -->
+    <path
+        android:fillColor="#FF5C8A"
+        android:pathData="M32,32 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+    <path
+        android:fillColor="#FFD1E0"
+        android:pathData="M28,27 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#FFD1E0"
+        android:pathData="M36,32 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0" />
+    <path
+        android:fillColor="#FFD1E0"
+        android:pathData="M32,38 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0" />
+</vector>

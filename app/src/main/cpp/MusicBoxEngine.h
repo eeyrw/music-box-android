@@ -11,6 +11,7 @@
 
 #include <thread>
 #include <atomic>
+#include <mutex>
 
 using namespace oboe;
 
@@ -20,7 +21,7 @@ class MusicBoxEngine : public IRestartable
 public:
     MusicBoxEngine(std::vector<int> cpuIds);
 
-    virtual ~MusicBoxEngine() = default;
+    virtual ~MusicBoxEngine();
 
     void resetSynthesizer();
 
@@ -31,10 +32,15 @@ public:
     // from IRestartable
     virtual void restart() override;
 
-    void readWaveformData(const float *data);
-    void readSpectrumData(const float *data);
+    void readWaveformData(float *data, int32_t capacity);
+    void readSpectrumData(float *data, int32_t capacity);
+
+    static constexpr int SPECTRUM_MODE_FILTERBANK = 0;
+    static constexpr int SPECTRUM_MODE_FFT = 1;
+    void setSpectrumMode(int mode);
 
     FrameSpectrumProcessor4th spectrumProcessor;
+    SpectrumProcessorFFT fftSpectrumProcessor;
     WaveformProcessor waveformProcessor;
     VuMeterProcessor vuMeterProcessor;
 
@@ -45,11 +51,15 @@ private:
 
     std::atomic<bool> visualCalcRunning{false};
     std::thread visualCalcWorker;
+    std::mutex visualCalcMutex;
+
+    std::atomic<int> spectrumMode{SPECTRUM_MODE_FILTERBANK};
+    std::mutex spectrumMutex;
 
 
     oboe::Result createPlaybackStream();
     void createCallback(std::vector<int> cpuIds);
-    void start();
+    bool start();
 
 
     void runVisualCalc();

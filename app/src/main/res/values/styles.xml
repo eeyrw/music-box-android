@@ -1,9 +1,154 @@
 <resources>
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+    <!--
+      基主题：自包含的琥珀默认皮肤，并把标准 Material/系统属性统一映射到 skin 属性。
+      子皮肤只需要覆盖 skin* 属性，不再重复十多个标准属性。
+    -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.NoActionBar">
+        <!-- 默认皮肤（琥珀） -->
+        <item name="skinPrimary">@color/colorPrimary</item>
+        <item name="skinAccent">@color/colorAccent</item>
+        <item name="skinBackground">@color/colorBackground</item>
+        <item name="skinSurface">@color/colorSurface</item>
+        <item name="skinSurfaceElevated">@color/colorSurfaceElevated</item>
+        <item name="skinHeaderStart">@color/colorHeaderStart</item>
+        <item name="skinHeaderEnd">@color/colorHeaderEnd</item>
+        <item name="skinTextPrimary">@color/colorTextPrimary</item>
+        <item name="skinTextSecondary">@color/colorTextSecondary</item>
+        <item name="skinDivider">@color/colorDivider</item>
+        <item name="skinGrid">@color/colorGrid</item>
+        <item name="skinGridStrong">@color/colorGridStrong</item>
+        <item name="skinMeterHigh">@color/colorMeterHigh</item>
+        <item name="skinPianoRollBackground">@color/colorBackground</item>
+        <item name="skinPianoKeyWhite">@color/colorKeyWhite</item>
+        <item name="skinPianoKeyBlack">@color/colorKeyBlack</item>
+        <item name="skinPianoKeyBorder">@color/colorKeyBorder</item>
+
+        <!-- 标准属性 -> skin 属性（只写一次） -->
+        <item name="colorPrimary">?attr/skinPrimary</item>
+        <item name="colorPrimaryVariant">?attr/skinBackground</item>
+        <item name="colorOnPrimary">?attr/skinBackground</item>
+        <item name="colorSecondary">?attr/skinAccent</item>
+        <item name="colorOnSecondary">?attr/skinBackground</item>
+        <item name="colorAccent">?attr/skinAccent</item>
+        <item name="colorSurface">?attr/skinSurface</item>
+        <item name="colorOnSurface">?attr/skinTextPrimary</item>
+        <item name="colorOnBackground">?attr/skinTextPrimary</item>
+        <item name="colorSurfaceVariant">?attr/skinSurfaceElevated</item>
+        <item name="colorOnSurfaceVariant">?attr/skinTextSecondary</item>
+        <item name="colorOutline">?attr/skinDivider</item>
+        <item name="colorError">?attr/skinMeterHigh</item>
+
+        <item name="android:colorBackground">?attr/skinBackground</item>
+        <item name="android:windowBackground">?attr/skinBackground</item>
+        <item name="android:statusBarColor">?attr/skinHeaderStart</item>
+        <item name="android:navigationBarColor">?attr/skinBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">?attr/skinTextPrimary</item>
+        <item name="android:textColorSecondary">?attr/skinTextSecondary</item>
+    </style>
+
+    <!-- ================= 海青 ================= -->
+    <style name="AppTheme.Ocean" parent="AppTheme">
+        <item name="skinPrimary">@color/ocean_primary</item>
+        <item name="skinAccent">@color/ocean_accent</item>
+        <item name="skinBackground">@color/ocean_background</item>
+        <item name="skinSurface">@color/ocean_surface</item>
+        <item name="skinSurfaceElevated">@color/ocean_surfaceElevated</item>
+        <item name="skinHeaderStart">@color/ocean_headerStart</item>
+        <item name="skinHeaderEnd">@color/ocean_headerEnd</item>
+        <item name="skinTextPrimary">@color/ocean_textPrimary</item>
+        <item name="skinTextSecondary">@color/ocean_textSecondary</item>
+        <item name="skinDivider">@color/ocean_divider</item>
+        <item name="skinGrid">@color/ocean_grid</item>
+        <item name="skinGridStrong">@color/ocean_gridStrong</item>
+        <item name="skinMeterHigh">@color/ocean_meterHigh</item>
+        <item name="skinPianoRollBackground">@color/ocean_background</item>
+        <item name="skinPianoKeyWhite">@color/ocean_keyWhite</item>
+        <item name="skinPianoKeyBlack">@color/ocean_keyBlack</item>
+        <item name="skinPianoKeyBorder">@color/ocean_keyBorder</item>
+    </style>
+
+    <!-- ================= 玫瑰 ================= -->
+    <style name="AppTheme.Rose" parent="AppTheme">
+        <item name="skinPrimary">@color/rose_primary</item>
+        <item name="skinAccent">@color/rose_accent</item>
+        <item name="skinBackground">@color/rose_background</item>
+        <item name="skinSurface">@color/rose_surface</item>
+        <item name="skinSurfaceElevated">@color/rose_surfaceElevated</item>
+        <item name="skinHeaderStart">@color/rose_headerStart</item>
+        <item name="skinHeaderEnd">@color/rose_headerEnd</item>
+        <item name="skinTextPrimary">@color/rose_textPrimary</item>
+        <item name="skinTextSecondary">@color/rose_textSecondary</item>
+        <item name="skinDivider">@color/rose_divider</item>
+        <item name="skinGrid">@color/rose_grid</item>
+        <item name="skinGridStrong">@color/rose_gridStrong</item>
+        <item name="skinMeterHigh">@color/rose_meterHigh</item>
+        <item name="skinPianoRollBackground">@color/rose_background</item>
+        <item name="skinPianoKeyWhite">@color/rose_keyWhite</item>
+        <item name="skinPianoKeyBlack">@color/rose_keyBlack</item>
+        <item name="skinPianoKeyBorder">@color/rose_keyBorder</item>
+    </style>
+
+    <!-- ================= 森林 ================= -->
+    <style name="AppTheme.Forest" parent="AppTheme">
+        <item name="skinPrimary">@color/forest_primary</item>
+        <item name="skinAccent">@color/forest_accent</item>
+        <item name="skinBackground">@color/forest_background</item>
+        <item name="skinSurface">@color/forest_surface</item>
+        <item name="skinSurfaceElevated">@color/forest_surfaceElevated</item>
+        <item name="skinHeaderStart">@color/forest_headerStart</item>
+        <item name="skinHeaderEnd">@color/forest_headerEnd</item>
+        <item name="skinTextPrimary">@color/forest_textPrimary</item>
+        <item name="skinTextSecondary">@color/forest_textSecondary</item>
+        <item name="skinDivider">@color/forest_divider</item>
+        <item name="skinGrid">@color/forest_grid</item>
+        <item name="skinGridStrong">@color/forest_gridStrong</item>
+        <item name="skinMeterHigh">@color/forest_meterHigh</item>
+        <item name="skinPianoRollBackground">@color/forest_background</item>
+        <item name="skinPianoKeyWhite">@color/forest_keyWhite</item>
+        <item name="skinPianoKeyBlack">@color/forest_keyBlack</item>
+        <item name="skinPianoKeyBorder">@color/forest_keyBorder</item>
+    </style>
+
+    <!-- ================= 圣诞 ================= -->
+    <style name="AppTheme.Christmas" parent="AppTheme">
+        <item name="skinPrimary">@color/xmas_primary</item>
+        <item name="skinAccent">@color/xmas_accent</item>
+        <item name="skinBackground">@color/xmas_background</item>
+        <item name="skinSurface">@color/xmas_surface</item>
+        <item name="skinSurfaceElevated">@color/xmas_surfaceElevated</item>
+        <item name="skinHeaderStart">@color/xmas_headerStart</item>
+        <item name="skinHeaderEnd">@color/xmas_headerEnd</item>
+        <item name="skinTextPrimary">@color/xmas_textPrimary</item>
+        <item name="skinTextSecondary">@color/xmas_textSecondary</item>
+        <item name="skinDivider">@color/xmas_divider</item>
+        <item name="skinGrid">@color/xmas_grid</item>
+        <item name="skinGridStrong">@color/xmas_gridStrong</item>
+        <item name="skinMeterHigh">@color/xmas_meterHigh</item>
+        <item name="skinPianoRollBackground">@color/xmas_background</item>
+        <item name="skinPianoKeyWhite">@color/xmas_keyWhite</item>
+        <item name="skinPianoKeyBlack">@color/xmas_keyBlack</item>
+        <item name="skinPianoKeyBorder">@color/xmas_keyBorder</item>
+    </style>
+
+    <!-- ================= 枫叶 ================= -->
+    <style name="AppTheme.Maple" parent="AppTheme">
+        <item name="skinPrimary">@color/maple_primary</item>
+        <item name="skinAccent">@color/maple_accent</item>
+        <item name="skinBackground">@color/maple_background</item>
+        <item name="skinSurface">@color/maple_surface</item>
+        <item name="skinSurfaceElevated">@color/maple_surfaceElevated</item>
+        <item name="skinHeaderStart">@color/maple_headerStart</item>
+        <item name="skinHeaderEnd">@color/maple_headerEnd</item>
+        <item name="skinTextPrimary">@color/maple_textPrimary</item>
+        <item name="skinTextSecondary">@color/maple_textSecondary</item>
+        <item name="skinDivider">@color/maple_divider</item>
+        <item name="skinGrid">@color/maple_grid</item>
+        <item name="skinGridStrong">@color/maple_gridStrong</item>
+        <item name="skinMeterHigh">@color/maple_meterHigh</item>
+        <item name="skinPianoRollBackground">@color/maple_background</item>
+        <item name="skinPianoKeyWhite">@color/maple_keyWhite</item>
+        <item name="skinPianoKeyBlack">@color/maple_keyBlack</item>
+        <item name="skinPianoKeyBorder">@color/maple_keyBorder</item>
     </style>
 </resources>

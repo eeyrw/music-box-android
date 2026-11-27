@@ -47,7 +47,7 @@ public:
 
         float *outputBuffer = static_cast<float *>(audioData);
 
-        std::shared_ptr<IRenderableAudio> localRenderable = mRenderable;
+        std::shared_ptr<IRenderableAudio> localRenderable = std::atomic_load(&mRenderable);
         if (!localRenderable) {
             LOGE("Renderable source not set!");
             return oboe::DataCallbackResult::Stop;
@@ -68,11 +68,11 @@ public:
     }
 
     void setSource(std::shared_ptr<IRenderableAudio> renderable) {
-        mRenderable = renderable;
+        std::atomic_store(&mRenderable, std::move(renderable));
     }
 
     std::shared_ptr<IRenderableAudio> getSource() {
-        return mRenderable;
+        return std::atomic_load(&mRenderable);
     }
 
     /**

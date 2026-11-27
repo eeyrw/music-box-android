@@ -3,7 +3,7 @@
 
 # Sets the minimum version of CMake required to build the native library.
 
-cmake_minimum_required(VERSION 3.4.1)
+cmake_minimum_required(VERSION 3.22.1)
 SET(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS}  -O1 -Wall -fno-strict-aliasing")
 # SET(CMAKE_C_FLAGS_RELEASE "$ENV{CFLAGS}  -O0 -Wall")
 # SET(CMAKE_CXX_FLAGS_RELEASE "$ENV{CXXFLAGS}  -save-temps")

@@ -19,3 +19,22 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep native method names so JNI symbols still resolve.
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}
+
+# MusicBoxEngine is referenced by JNI symbol names.
+-keep class com.yuan.musicbox.audio.MusicBoxEngine { *; }
+
+# VuLevel is constructed and populated through JNI reflection.
+-keep class com.yuan.musicbox.model.VuLevel { *; }
+-keepclassmembers class com.yuan.musicbox.model.VuLevel {
+    float rmsDb;
+    float peakDb;
+    float peakHoldDb;
+}
+
+# Keep line numbers for crash reports.
+-keepattributes SourceFile,LineNumberTable

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 皮肤系统使用的主题属性，由具体皮肤主题赋值 -->
+    <attr name="skinPrimary" format="color" />
+    <attr name="skinAccent" format="color" />
+    <attr name="skinBackground" format="color" />
+    <attr name="skinSurface" format="color" />
+    <attr name="skinSurfaceElevated" format="color" />
+    <attr name="skinHeaderStart" format="color" />
+    <attr name="skinHeaderEnd" format="color" />
+    <attr name="skinTextPrimary" format="color" />
+    <attr name="skinTextSecondary" format="color" />
+    <attr name="skinDivider" format="color" />
+    <attr name="skinGrid" format="color" />
+    <attr name="skinGridStrong" format="color" />
+    <attr name="skinMeterHigh" format="color" />
+    <attr name="skinPianoRollBackground" format="color" />
+    <attr name="skinPianoKeyWhite" format="color" />
+    <attr name="skinPianoKeyBlack" format="color" />
+    <attr name="skinPianoKeyBorder" format="color" />
+</resources>

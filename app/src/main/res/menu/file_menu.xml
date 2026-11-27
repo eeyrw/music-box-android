@@ -3,14 +3,14 @@
 
     <item
         android:id="@+id/action_choose_sample"
-        android:title="Choose sample MIDI" />
+        android:title="@string/menu_choose_sample" />
 
     <item
         android:id="@+id/action_choose_file"
-        android:title="Choose MIDI file" />
+        android:title="@string/menu_choose_file" />
 
     <item
         android:id="@+id/action_scan_qr"
-        android:title="Scan QR song" />
+        android:title="@string/menu_scan_qr" />
 
 </menu>

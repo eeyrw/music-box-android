@@ -17,11 +17,33 @@
  */
 MusicBoxEngine::MusicBoxEngine(std::vector<int> cpuIds) {
     createCallback(cpuIds);
-    start();
-    runVisualCalc();
+    if (start()) {
+        runVisualCalc();
+    }
+}
+
+MusicBoxEngine::~MusicBoxEngine() {
+    // Stop the visualization worker before any member it touches is destroyed.
+    stopVisualCalc();
+    if (visualCalcWorker.joinable()) {
+        visualCalcWorker.join();
+    }
+
+    // Close the stream before releasing the callback it points at.
+    if (mStream) {
+        mStream->stop();
+        mStream->close();
+        mStream.reset();
+    }
+
+    mCallback.reset();
+    mAudioSource.reset();
 }
 
 void MusicBoxEngine::pause(bool isPause) {
+    if (!mStream) {
+        return;
+    }
     if (isPause) {
         mStream->pause();
         stopVisualCalc();
@@ -34,36 +56,103 @@ void MusicBoxEngine::pause(bool isPause) {
 
 void MusicBoxEngine::resetSynthesizer() {
     LOGD("Reset the synthesizer.");
-    mAudioSource->resetSynthesizer();
+    auto source = std::atomic_load(&mAudioSource);
+    if (source) {
+        source->resetSynthesizer();
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(spectrumMutex);
+        waveformProcessor.reset();
+        spectrumProcessor.reset();
+        fftSpectrumProcessor.reset();
+        vuMeterProcessor.reset();
+    }
 }
 
 void MusicBoxEngine::noteOn(uint8_t note) {
-    mAudioSource->postNoteOn(note);
+    auto source = std::atomic_load(&mAudioSource);
+    if (source) {
+        source->postNoteOn(note);
+    }
 }
 
 void MusicBoxEngine::restart() {
     LOGD("Restart the playback stream.");
-    start();
-    runVisualCalc();
-    mStream->start();
+    if (start()) {
+        runVisualCalc();
+        if (mStream) {
+            mStream->start();
+        }
+    }
 }
 
-void MusicBoxEngine::readWaveformData(const float *data) {
+void MusicBoxEngine::readWaveformData(float *data, int32_t capacity) {
+    if (!data || capacity <= 0) {
+        return;
+    }
     const WaveformFrame* pBlk;
     pBlk = waveformProcessor.waveformSnapshot.beginRead();
     if(pBlk) {
-        memcpy((void *) data, pBlk->waveform, sizeof(pBlk->waveform));
+        int32_t n = std::min<int32_t>(capacity, VISUAL_POINTS);
+        memcpy(data, pBlk->waveform, n * sizeof(float));
+        if (n < capacity) {
+            memset(data + n, 0, (capacity - n) * sizeof(float));
+        }
         waveformProcessor.waveformSnapshot.endRead(pBlk);
+    } else if (capacity > 0) {
+        memset(data, 0, capacity * sizeof(float));
     }
 
 }
 
-void MusicBoxEngine::readSpectrumData(const float *data) {
-    const SpectrumFrame* pBlk;
-    pBlk = spectrumProcessor.spectrumSnapshot.beginRead();
+void MusicBoxEngine::setSpectrumMode(int mode) {
+    mode = (mode == SPECTRUM_MODE_FFT) ? SPECTRUM_MODE_FFT : SPECTRUM_MODE_FILTERBANK;
+    if (spectrumMode.exchange(mode) == mode) {
+        return;
+    }
+
+    std::lock_guard<std::mutex> lock(spectrumMutex);
+    spectrumProcessor.reset();
+    fftSpectrumProcessor.reset();
+}
+
+void MusicBoxEngine::readSpectrumData(float *data, int32_t capacity) {
+    if (!data || capacity <= 0) {
+        return;
+    }
+
+    const int mode = spectrumMode.load();
+    if (mode == SPECTRUM_MODE_FFT) {
+        const SpectrumFrame* pBlk = fftSpectrumProcessor.spectrumSnapshot.beginRead();
+        if (pBlk) {
+            int32_t n = std::min<int32_t>(capacity, SPECTRUM_BANDS);
+            memcpy(data, pBlk->bands, n * sizeof(float));
+            for (int32_t i = n; i < capacity; i++) {
+                data[i] = DB_SILENCE;
+            }
+            fftSpectrumProcessor.spectrumSnapshot.endRead(pBlk);
+        } else {
+            for (int32_t i = 0; i < capacity; i++) {
+                data[i] = DB_SILENCE;
+            }
+        }
+        return;
+    }
+
+    const SpectrumFrame* pBlk = spectrumProcessor.spectrumSnapshot.beginRead();
     if(pBlk) {
-        memcpy((void *) data, pBlk->bands, sizeof(pBlk->bands));
+        int32_t n = std::min<int32_t>(capacity, SPECTRUM_BANDS);
+        memcpy(data, pBlk->bands, n * sizeof(float));
+        for (int32_t i = n; i < capacity; i++) {
+            data[i] = DB_SILENCE;
+        }
         spectrumProcessor.spectrumSnapshot.endRead(pBlk);
+    } else {
+        // 没有有效帧时必须是静音（不能留 0，0 代表 0dBFS）
+        for (int32_t i = 0; i < capacity; i++) {
+            data[i] = DB_SILENCE;
+        }
     }
 }
 
@@ -93,46 +182,64 @@ void MusicBoxEngine::createCallback(std::vector<int> cpuIds) {
 
 void MusicBoxEngine::runVisualCalc()
 {
+    std::lock_guard<std::mutex> lock(visualCalcMutex);
+    if (visualCalcRunning.load()) {
+        return;
+    }
+    if (visualCalcWorker.joinable()) {
+        visualCalcWorker.join();
+    }
     visualCalcRunning.store(true);
     visualCalcWorker = std::thread(&MusicBoxEngine::visualCalcThread, this);
-    visualCalcWorker.detach();
 }
 
 void MusicBoxEngine::stopVisualCalc()
 {
+    std::lock_guard<std::mutex> lock(visualCalcMutex);
     visualCalcRunning.store(false);
 }
 
-void MusicBoxEngine::start() {
+bool MusicBoxEngine::start() {
     auto result = createPlaybackStream();
-    if (result == Result::OK) {
-        LOGD("Start the playback stream.");
-        // Create our synthesizer audio source using the properties of the stream
-        mAudioSource = std::make_shared<WaveTableSynthesizerSource>(mStream->getSampleRate(),
-                                                                    mStream->getChannelCount());
-        mCallback->setSource(std::dynamic_pointer_cast<IRenderableAudio>(mAudioSource));
-    } else {
+    if (result != Result::OK) {
         LOGE("Failed to create the playback stream. Error: %s", convertToText(result));
+        return false;
     }
 
+    LOGD("Start the playback stream.");
+    // Create our synthesizer audio source using the properties of the stream
+    auto source = std::make_shared<WaveTableSynthesizerSource>(mStream->getSampleRate(),
+                                                               mStream->getChannelCount());
+    std::atomic_store(&mAudioSource, source);
+    mCallback->setSource(std::dynamic_pointer_cast<IRenderableAudio>(source));
+    return true;
 }
 
 void MusicBoxEngine::visualCalcThread() {
     using clock = std::chrono::steady_clock;
     constexpr auto interval = std::chrono::milliseconds(EXTRACT_INTERVAL_MS);
-    const AudioBlock* pBlk = nullptr;
     auto nextTick = clock::now();
 
     while (visualCalcRunning.load()) {
         nextTick += interval;
 
         // 非阻塞：永远读“最新快照”
-        pBlk=mAudioSource->visualInputSnapshot.beginRead();
-        if (pBlk!= nullptr) {
-            waveformProcessor.processBlock(*pBlk);
-            vuMeterProcessor.processBlock(*pBlk);
-            spectrumProcessor.processBlock(*pBlk);
-            mAudioSource->visualInputSnapshot.endRead(pBlk);
+        auto source = std::atomic_load(&mAudioSource);
+        if (source) {
+            const AudioBlock* pBlk = source->visualInputSnapshot.beginRead();
+            if (pBlk != nullptr) {
+                {
+                    std::lock_guard<std::mutex> lock(spectrumMutex);
+                    waveformProcessor.processBlock(*pBlk);
+                    vuMeterProcessor.processBlock(*pBlk);
+                    if (spectrumMode.load() == SPECTRUM_MODE_FFT) {
+                        fftSpectrumProcessor.processBlock(*pBlk);
+                    } else {
+                        spectrumProcessor.processBlock(*pBlk);
+                    }
+                }
+                source->visualInputSnapshot.endRead(pBlk);
+            }
         }
 
         std::this_thread::sleep_until(nextTick);

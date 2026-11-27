@@ -124,7 +124,14 @@ public:
             if (slots[i].writing.compare_exchange_strong(
                     expected,
                     true,
-                    std::memory_order_acquire)) {
+                    std::memory_order_seq_cst)) {
+
+                // consumer 可能在上面的 pinned 检查与 CAS 之间 pin 住该 slot，
+                // 拿到写权后必须再检查一次。
+                if (slots[i].pinned.load(std::memory_order_seq_cst)) {
+                    slots[i].writing.store(false, std::memory_order_release);
+                    continue;
+                }
 
                 // 成功获得一个可写 slot
                 return &slots[i].object;
@@ -184,20 +191,24 @@ public:
      * - 返回 nullptr 表示“当前无有效数据”
      */
     const T* beginRead() {
-        // acquire 保证：
-        // - 如果看到 published = idx
-        // - 那么对应 object 的写入已完成
-        int idx = published.load(std::memory_order_acquire);
-        if (idx < 0)
-            return nullptr;
+        // pin 之后需要复核：producer 可能刚好抢到并开始写该 slot，
+        // 或者已经发布了新的 published。
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            int idx = published.load(std::memory_order_acquire);
+            if (idx < 0)
+                return nullptr;
 
-        // pin 住该 slot
-        //
-        // 一旦 pinned == true：
-        // - producer 永远不会再写这个 slot
-        slots[idx].pinned.store(true, std::memory_order_acquire);
+            // pin 住该 slot
+            slots[idx].pinned.store(true, std::memory_order_seq_cst);
 
-        return &slots[idx].object;
+            if (published.load(std::memory_order_seq_cst) == idx
+                    && !slots[idx].writing.load(std::memory_order_seq_cst)) {
+                return &slots[idx].object;
+            }
+
+            slots[idx].pinned.store(false, std::memory_order_release);
+        }
+        return nullptr;
     }
 
     /*

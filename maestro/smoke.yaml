@@ -1,0 +1,16 @@
+appId: com.yuan.musicbox
+---
+- launchApp:
+    clearState: true
+- assertVisible: "MIDI 曲库"
+- tapOn: "01comin&.mid"
+- assertVisible: "PLAYING"
+- tapOn:
+    id: "com.yuan.musicbox:id/btnPause"
+- assertVisible: "PAUSED"
+- tapOn:
+    id: "com.yuan.musicbox:id/btnPlay"
+- assertVisible: "PLAYING"
+- tapOn:
+    id: "com.yuan.musicbox:id/btnStop"
+- assertVisible: "STOPPED"
