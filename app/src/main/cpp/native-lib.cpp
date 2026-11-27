@@ -95,6 +95,30 @@ Java_com_yuan_musicbox_audio_MusicBoxEngine_nativePause(JNIEnv *env, jclass thiz
 
 extern "C"
 JNIEXPORT void JNICALL
+Java_com_yuan_musicbox_audio_MusicBoxEngine_nativeStopAndFlush(JNIEnv *env, jclass thiz,
+                                                               jlong engine_handle) {
+    auto *engine = reinterpret_cast<MusicBoxEngine *>(engine_handle);
+    if (engine) {
+        engine->stopAndFlush();
+    } else {
+        LOGE("Engine handle is invalid, call createEngine() to create a new one");
+    }
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_yuan_musicbox_audio_MusicBoxEngine_nativeResetForNewTrack(JNIEnv *env, jclass thiz,
+                                                                   jlong engine_handle) {
+    auto *engine = reinterpret_cast<MusicBoxEngine *>(engine_handle);
+    if (engine) {
+        engine->resetForNewTrack();
+    } else {
+        LOGE("Engine handle is invalid, call createEngine() to create a new one");
+    }
+}
+
+extern "C"
+JNIEXPORT void JNICALL
 Java_com_yuan_musicbox_audio_MusicBoxEngine_nativeSetSpectrumMode(JNIEnv *env, jclass thiz,
                                                               jlong engine_handle,
                                                               jint mode) {

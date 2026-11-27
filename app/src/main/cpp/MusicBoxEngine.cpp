@@ -57,6 +57,37 @@ void MusicBoxEngine::pause(bool isPause) {
     }
 }
 
+void MusicBoxEngine::stopAndFlush() {
+    if (!mStream) {
+        return;
+    }
+    // OpenSL ES 的 requestStop() 会同时 Clear buffer queue；AAudio stop 也会
+    // 丢弃尚未播放的帧。比 pause + flush 更适合换曲。
+    mStream->stop();
+    mStream->flush();
+    stopVisualCalc();
+}
+
+void MusicBoxEngine::resetForNewTrack() {
+    LOGD("Reset audio stream for new track.");
+    stopVisualCalc();
+
+    // 仅 stop + flush 在部分设备/后端上仍可能留下已提交到音频设备的帧。
+    // 换曲时直接关闭并重新打开 stream，硬件缓冲必然是空的。
+    if (mStream) {
+        mStream->stop();
+        mStream->flush();
+        mStream->close();
+        mStream.reset();
+    }
+
+    if (!start()) {
+        LOGE("Failed to recreate playback stream for new track.");
+        return;
+    }
+    resetSynthesizer();
+}
+
 void MusicBoxEngine::resetSynthesizer() {
     LOGD("Reset the synthesizer.");
     auto source = std::atomic_load(&mAudioSource);

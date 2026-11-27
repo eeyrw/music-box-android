@@ -1,0 +1,31 @@
+appId: com.yuan.musicbox
+---
+- launchApp:
+    clearState: true
+- assertVisible: "MIDI 曲库|MIDI Library"
+- tapOn: "01comin&.mid"
+- assertVisible: "PLAYING"
+
+# 播放中反复切歌，覆盖旧流/旧 note 残留路径
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "com.yuan.musicbox:id/btnMore"
+      - tapOn: "播放示例曲目|Play a sample track"
+      - tapOn: "12days.mid"
+      - assertVisible: "PLAYING"
+      - tapOn:
+          id: "com.yuan.musicbox:id/btnMore"
+      - tapOn: "播放示例曲目|Play a sample track"
+      - tapOn: "154.mid"
+      - assertVisible: "PLAYING"
+      - tapOn:
+          id: "com.yuan.musicbox:id/btnMore"
+      - tapOn: "播放示例曲目|Play a sample track"
+      - tapOn: "01comin&.mid"
+      - assertVisible: "PLAYING"
+
+- tapOn:
+    id: "com.yuan.musicbox:id/btnStop"
+- assertVisible: "STOPPED"

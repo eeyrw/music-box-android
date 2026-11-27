@@ -30,6 +30,7 @@ public class MidiPlayer extends Player {
     private volatile int mTransposeValue = 0;
     private volatile MidiPlayerEventListener mListener;
     private volatile boolean released;
+    private volatile int playToken;
     private Timer visualizeTaskTimer;
     private TimerTask visualizeTask;
     private final Handler tailHandler = new Handler(Looper.getMainLooper());
@@ -120,7 +121,7 @@ public class MidiPlayer extends Player {
             processor.reset();
         MusicBoxEngine engine = mEngine;
         if (engine != null) {
-            engine.pause(true);
+            engine.stopAndFlush();
             engine.resetSynthesizer();
         }
         stopInternalTimer();
@@ -187,6 +188,7 @@ public class MidiPlayer extends Player {
             }
             return;
         }
+        int token = ++playToken;
         try {
             // Stop the previous processor before replacing it, otherwise both
             // tunes keep rendering into the same engine.
@@ -197,10 +199,11 @@ public class MidiPlayer extends Player {
                 mProcessor = null;
             }
 
-            // 换曲前让音频线程丢弃上一首还在队列里的 note 和残留 voice。
+            // 换曲前停止旧流并清空硬件/队列；随后递增 synth generation，
+            // 让音频线程丢弃上一首遗留在事件队列里的 NoteOn。
             MusicBoxEngine engine = mEngine;
             if (engine != null) {
-                engine.resetSynthesizer();
+                engine.resetForNewTrack();
             }
 
             // File input = new File(midiFilePath);
@@ -213,7 +216,7 @@ public class MidiPlayer extends Player {
                 listener.onSuggestTransposeChange(np.suggestTranpose);
             }
             // Create a new MidiProcessor:
-            MidiEventPlayer ep = new MidiEventPlayer();
+            MidiEventPlayer ep = new MidiEventPlayer(token);
             MidiProcessor processor = new MidiProcessor(midi);
             mProcessor = processor;
             processor.registerEventListener(ep, NoteOn.class);
@@ -255,6 +258,7 @@ public class MidiPlayer extends Player {
 
     public void releaseResource() {
         released = true;
+        playToken++;
         cancelTailStop();
         tailPending = false;
 
@@ -283,6 +287,11 @@ public class MidiPlayer extends Player {
 
     // This class will print any event it receives to the console
     public class MidiEventPlayer implements MidiEventListener {
+        private final int token;
+
+        MidiEventPlayer(int token) {
+            this.token = token;
+        }
 
         @Override
         public void onStart(boolean fromBeginning) {
@@ -290,6 +299,9 @@ public class MidiPlayer extends Player {
 
         @Override
         public void onEvent(MidiEvent event, long ms) {
+            if (token != playToken) {
+                return;
+            }
             NoteOn ev = (NoteOn) event;
             final int note = ev.getNoteValue();
             int velocity = ev.getVelocity();
@@ -297,6 +309,9 @@ public class MidiPlayer extends Player {
             if (velocity != 0 && channel != 9) {
                 final int noteTranspose = note + mTransposeValue;
                 if (noteTranspose >= 0 && noteTranspose <= 127) {
+                    if (token != playToken) {
+                        return;
+                    }
                     MusicBoxEngine engine = mEngine;
                     MidiPlayerEventListener listener = mListener;
                     if (engine == null) {
@@ -314,6 +329,9 @@ public class MidiPlayer extends Player {
 
         @Override
         public void onStop(boolean finished) {
+            if (token != playToken) {
+                return;
+            }
             if (finished) {
                 // MidiProcessor 已经结束，但合成器还有 release 尾音；不要立刻
                 // internalStop()，否则 pause + reset 会把尾音硬切掉。

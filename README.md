@@ -52,7 +52,12 @@ adb shell am start --activity-single-top \
 ```
 
 也可以运行 [tools/playback-smoke.sh](tools/playback-smoke.sh)，或使用
-[maestro/smoke.yaml](maestro/smoke.yaml)。
+[maestro/smoke.yaml](maestro/smoke.yaml)；换曲回归用
+[maestro/switch-tracks.yaml](maestro/switch-tracks.yaml)：
+
+```bash
+maestro --device emulator-5554 test maestro/switch-tracks.yaml
+```
 
 ## 签名
 

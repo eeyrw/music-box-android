@@ -31,6 +31,10 @@ public:
 
     void pause(bool isPause);
 
+    void stopAndFlush();
+
+    void resetForNewTrack();
+
     // from IRestartable
     virtual void restart() override;
 

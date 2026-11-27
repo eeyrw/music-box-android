@@ -20,6 +20,10 @@ public class MusicBoxEngine {
 
     private static native void nativePause(long engineHandle, boolean isPause);
 
+    private static native void nativeStopAndFlush(long engineHandle);
+
+    private static native void nativeResetForNewTrack(long engineHandle);
+
     private static native void nativeResetSynthesizer(long engineHandle);
 
     private static native boolean nativeIsSilent(long engineHandle);
@@ -57,6 +61,16 @@ public class MusicBoxEngine {
     public synchronized void pause(boolean isPause) {
         if (mEngineHandle != 0)
             nativePause(mEngineHandle, isPause);
+    }
+
+    public synchronized void stopAndFlush() {
+        if (mEngineHandle != 0)
+            nativeStopAndFlush(mEngineHandle);
+    }
+
+    public synchronized void resetForNewTrack() {
+        if (mEngineHandle != 0)
+            nativeResetForNewTrack(mEngineHandle);
     }
 
     public synchronized void resetSynthesizer() {
